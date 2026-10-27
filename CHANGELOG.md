@@ -2,7 +2,7 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
-## 0.1.0 (Unreleased)
+## 0.1.0 (2026-10-27)
 
 First release of `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image `ghcr.io/qorechain/qorechain-mcp`.
 
