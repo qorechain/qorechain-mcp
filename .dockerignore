@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/coverage
+.git
+.github
+python
+docs
+skills
+examples
+registry
+spec
+scripts
+packages/cli
+packages/*/test
+**/*.md
+!packages/server/README.md
