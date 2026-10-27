@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to the packages in this repository. Each package is versioned independently with changesets.
+
+## 0.1.0 (Unreleased)
+
+First release of `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image `ghcr.io/qorechain/qorechain-mcp`.
+
+- Tools: `get_chain_info`, `get_block`, `get_transaction`, `get_address_info`, `get_pq_status`, `get_validators`, `get_staking_tiers`, `search`, `read_contract` (eth_call only), `estimate_fee`, `simulate_tx`, `prepare_transfer` (unsigned), plus `get_token_holders` and `request_faucet`, which answer `NOT_AVAILABLE_ON_CHAIN`.
+- Mainnet and testnet; testnet is the default.
+- `get_pq_status` checks that a transaction body carries exactly one hybrid ML-DSA-87 layer and verifies it locally against the signer's registered key (sign-bytes v1 or v2).
+- Stable error codes; input that looks like a recovery phrase or private key is refused.
+- stdio and Streamable HTTP (stateless, JSON responses) with optional API keys (SHA-256 hashes), per-key and per-IP rate limits, closed CORS; Fetch API, AWS Lambda and Node handlers.
+- `qore` CLI with `--json` output identical to the tool output.
+- Agent skills, tool reference, self-hosting and security docs, registry manifests.

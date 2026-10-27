@@ -1,0 +1,32 @@
+QoreChain MCP
+Copyright 2026 QoreChain Association
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Runtime dependencies of the published packages, with their licenses:
+
+@qorechain/mcp and @qorechain/qore-cli (npm)
+  @modelcontextprotocol/sdk 1.32.1 (server only)   MIT
+  @qorechain/qoresign 0.1.0                         Apache-2.0
+  @qorechain/pqc 0.2.3 (via qoresign)               Apache-2.0
+  @noble/hashes, @noble/curves, @noble/post-quantum MIT
+  @scure/base, @scure/bip32, @scure/bip39           MIT
+  zod 4.6.7                                         MIT
+  Transitive dependencies of @modelcontextprotocol/sdk (express, hono, ajv,
+  jose, cors and others): MIT, with fast-uri and qs (BSD-3-Clause),
+  json-schema-typed (BSD-2-Clause), and inherits, isexe, once, setprototypeof,
+  which, wrappy, zod-to-json-schema (ISC).
+
+qorechain-mcp (PyPI)
+  mcp                                               MIT
+  httpx                                             BSD-3-Clause
+  pydantic (via mcp)                                MIT
+  See python/README.md for the full list and versions.
+
+Container image ghcr.io/qorechain/qorechain-mcp
+  Based on the official Node.js image (node:22-alpine); Node.js is MIT
+  licensed, Alpine Linux packages carry their own licenses.
+
+The transaction signature classification is the same as in
+qorechain-explorer (https://github.com/qorechain/qorechain-explorer),
+Apache-2.0, Copyright 2026 QoreChain Association.

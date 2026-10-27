@@ -1,0 +1,24 @@
+# QoreChain MCP
+
+> MCP server and CLI that give AI agents and developer tools read access to QoreChain: blocks, transactions, accounts, validators, staking tiers, hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature status, EVM contract reads (eth_call), simulation, fee estimates and unsigned transfers. Never signs, never holds keys, never broadcasts. Apache-2.0.
+
+Install: `npx -y @qorechain/mcp` (stdio), `uvx qorechain-mcp` (Python), `qorechain-mcp serve --port 8787` (Streamable HTTP, stateless, POST /mcp, GET /healthz), container ghcr.io/qorechain/qorechain-mcp. CLI: `npx -y @qorechain/qore-cli <command> --json`.
+Networks: testnet qorechain-diana (default; REST https://api-testnet.qore.host, RPC https://rpc-testnet.qore.host, EVM https://evm-testnet.qore.host chain id 9800) and mainnet qorechain-vladi (REST https://api.qore.host, RPC https://rpc.qore.host, EVM https://evm.qore.host chain id 9801). Denom uqor, 1 QOR = 10^6 uqor, minimum gas price 0.1 uqor. PQC precompiles 0x...0A01 and 0x...0A02 are active on testnet only.
+Error codes: NOT_FOUND, INVALID_INPUT, UPSTREAM_UNAVAILABLE, NOT_AVAILABLE_ON_CHAIN, RATE_LIMITED, UNAUTHORIZED, INTERNAL_ERROR.
+
+## Docs
+- [README](README.md): packages, tool table, endpoints
+- [Quickstart](docs/quickstart.md): connect an MCP client
+- [Tools reference](docs/tools.md): every tool's input and output
+- [Tool schemas (JSON)](spec/tools.json)
+- [Self-hosting](docs/self-hosting.md): HTTP, API keys, rate limits, reverse proxy, container, Lambda
+- [Security](docs/security.md)
+
+## Tools
+- get_chain_info, get_block, get_transaction, get_address_info, get_pq_status, get_validators, get_staking_tiers, search, read_contract, estimate_fee, simulate_tx, prepare_transfer
+- get_token_holders and request_faucet: always NOT_AVAILABLE_ON_CHAIN (no public indexer; the testnet faucet is on the QoreChain dashboard, sign-in required)
+
+## Skills
+- [build-on-qorechain](skills/build-on-qorechain/SKILL.md)
+- [sign-and-send-with-qoresign](skills/sign-and-send-with-qoresign/SKILL.md)
+- [integrate-qorex](skills/integrate-qorex/SKILL.md)
