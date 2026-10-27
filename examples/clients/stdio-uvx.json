@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qorechain": {
+      "command": "uvx",
+      "args": ["qorechain-mcp"]
+    }
+  }
+}

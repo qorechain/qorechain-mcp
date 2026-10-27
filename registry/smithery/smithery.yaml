@@ -1,0 +1,15 @@
+# Smithery configuration (stdio). Copy to the repository root when submitting.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      network:
+        type: string
+        enum: [testnet, mainnet]
+        default: testnet
+        description: Network used when a tool call names none.
+  commandFunction: |-
+    (config) => ({ command: "npx", args: ["-y", "@qorechain/mcp", "--network", (config && config.network) || "testnet"] })
+  exampleConfig:
+    network: testnet

@@ -1,0 +1,23 @@
+# Draft for a pull request to github.com/docker/mcp-registry (servers/qorechain/server.yaml).
+# Regenerate with `task create` from that repository; fill source.commit with the release commit.
+name: qorechain
+image: ghcr.io/qorechain/qorechain-mcp:0.1.0
+type: server
+meta:
+  category: blockchain
+  tags:
+    - blockchain
+    - qorechain
+    - read-only
+about:
+  title: QoreChain
+  description: Read QoreChain blocks, transactions, accounts, validators and hybrid ML-DSA-87 signature status; simulate and prepare unsigned transfers.
+  icon: https://avatars.githubusercontent.com/qorechain
+source:
+  project: https://github.com/qorechain/qorechain-mcp
+  commit: REPLACE_WITH_RELEASE_COMMIT
+run:
+  command:
+    - stdio
+config:
+  description: No configuration needed. Tool calls default to testnet; pass network "mainnet" per call.

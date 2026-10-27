@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "qorechain": {
+      "type": "http",
+      "url": "https://mcp.example.org/mcp",
+      "headers": { "Authorization": "Bearer ${QORECHAIN_MCP_KEY}" }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qorechain": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "ghcr.io/qorechain/qorechain-mcp:0.1.0", "stdio"]
+    }
+  }
+}

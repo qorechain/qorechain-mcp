@@ -1,0 +1,9 @@
+{
+  "$comment": "PLANNED, not live: merge the remotes entry into server.json only once https://mcp.qorechain.io/mcp is deployed and answers tools/list.",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.qorechain.io/mcp"
+    }
+  ]
+}
