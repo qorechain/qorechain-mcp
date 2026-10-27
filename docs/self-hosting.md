@@ -74,6 +74,10 @@ docker run --rm -p 8787:8787 -v "$PWD/api-keys.txt:/keys.txt:ro" \
 
 The image ([Dockerfile](../Dockerfile)) runs as a non-root user, listens on 0.0.0.0:8787 inside the container and has a health check on `/healthz`. Images are published from release tags only.
 
+## AWS
+
+[`deploy/aws`](../deploy/aws/README.md) deploys the server as AWS Lambda behind an API Gateway REST API with one stack: custom domain, API keys stored only as SHA-256 hashes, per-key throttles and daily quotas, an optional anonymous tier, access logs without bodies or IPs, alarms and an optional AWS WAF web ACL. `node scripts/build-lambda.mjs` builds the functions.
+
 ## Embedding
 
 `@qorechain/mcp` exports the pieces for other runtimes:

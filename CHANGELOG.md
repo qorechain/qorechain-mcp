@@ -13,3 +13,4 @@ First release of `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qo
 - stdio and Streamable HTTP (stateless, JSON responses) with optional API keys (SHA-256 hashes), per-key and per-IP rate limits, closed CORS; Fetch API, AWS Lambda and Node handlers.
 - `qore` CLI with `--json` output identical to the tool output.
 - Agent skills, tool reference, self-hosting and security docs, registry manifests.
+- AWS deployment (`deploy/aws`): SAM template for Lambda behind API Gateway with usage plans, an anonymous tier, custom domain, alarms and optional WAF; `scripts/build-lambda.mjs` bundles the functions; `keys.sh` issues and revokes keys.

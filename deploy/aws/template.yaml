@@ -1,0 +1,791 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# QoreChain MCP server on AWS: Lambda (Node 22) behind an API Gateway REST API
+# with a custom domain, per-key usage plans (throttle and daily quota), an
+# optional anonymous tier, access logs, alarms and an optional AWS WAF web ACL.
+#
+# Build the code first (node scripts/build-lambda.mjs), then deploy with
+# `sam deploy` (or `aws cloudformation package` + `deploy` with
+# CAPABILITY_IAM and CAPABILITY_AUTO_EXPAND). See README.md.
+#
+# Everything account specific is a parameter. Nothing here names an account,
+# a hosted zone or a certificate.
+
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: QoreChain MCP server (Streamable HTTP, stateless) on AWS Lambda behind API Gateway
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Naming and server }
+        Parameters: [NamePrefix, DefaultNetwork, AllowedOrigins, InstanceRateLimitPerMinute, MemorySize, FunctionTimeout, ReservedConcurrency, Architecture]
+      - Label: { default: Custom domain }
+        Parameters: [DomainName, HostedZoneId, CertificateArn, DisableExecuteApiEndpoint]
+      - Label: { default: Limits }
+        Parameters: [AnonymousTier, AnonymousRateLimit, AnonymousBurstLimit, AnonymousDailyQuota, KeyRateLimit, KeyBurstLimit, KeyDailyQuota, StageRateLimit, StageBurstLimit]
+      - Label: { default: Operations }
+        Parameters: [LogRetentionDays, AlarmTopicArn, EnableWaf, WafAnonymousLimitPer5Min, WafIpLimitPer5Min]
+
+Parameters:
+  NamePrefix:
+    Type: String
+    Default: qorechain-mcp
+    AllowedPattern: "^[a-z][a-z0-9-]{2,40}$"
+    Description: Prefix for resource names (functions, API, log groups, alarms).
+  DefaultNetwork:
+    Type: String
+    Default: testnet
+    AllowedValues: [testnet, mainnet]
+    Description: Network used by tool calls that name none.
+  AllowedOrigins:
+    Type: String
+    Default: ""
+    Description: Comma separated browser origins allowed by CORS. Empty keeps CORS closed (non-browser MCP clients are not affected).
+  InstanceRateLimitPerMinute:
+    Type: Number
+    Default: 300
+    MinValue: 0
+    Description: In-memory backstop limit, requests per minute per client IP per Lambda instance. 0 disables. Usage plans and WAF are the real limits.
+  MemorySize:
+    Type: Number
+    Default: 512
+    MinValue: 128
+    MaxValue: 3008
+    Description: Server function memory in MB (CPU scales with it; cold starts are shorter with more).
+  FunctionTimeout:
+    Type: Number
+    Default: 20
+    MinValue: 5
+    MaxValue: 28
+    Description: Server function timeout in seconds. Each upstream call has its own 10 s timeout; API Gateway stops waiting at 29 s.
+  ReservedConcurrency:
+    Type: Number
+    Default: 0
+    MinValue: 0
+    Description: Reserved concurrency for the server function, which is also its ceiling. 0 leaves it unreserved.
+  Architecture:
+    Type: String
+    Default: arm64
+    AllowedValues: [arm64, x86_64]
+    Description: Lambda architecture. The bundle is plain JavaScript and runs on both.
+
+  DomainName:
+    Type: String
+    Default: ""
+    Description: Custom domain, for example mcp.example.org. Empty uses only the execute-api URL.
+  HostedZoneId:
+    Type: String
+    Default: ""
+    Description: Route 53 public hosted zone of DomainName. When set, the stack creates the alias record and, without CertificateArn, a DNS-validated certificate.
+  CertificateArn:
+    Type: String
+    Default: ""
+    Description: Existing ACM certificate (same region as the stack) covering DomainName. Empty creates one (needs HostedZoneId).
+  DisableExecuteApiEndpoint:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Turn off the default execute-api URL so that only the custom domain answers. Only with DomainName.
+
+  AnonymousTier:
+    Type: String
+    Default: Enabled
+    AllowedValues: [Enabled, Disabled]
+    Description: Serve requests without an API key under the anonymous usage plan. Disabled requires a key for every request.
+  AnonymousRateLimit:
+    Type: Number
+    Default: 5
+    MinValue: 1
+    Description: Anonymous tier, steady requests per second shared by all anonymous clients.
+  AnonymousBurstLimit:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Anonymous tier, burst.
+  AnonymousDailyQuota:
+    Type: Number
+    Default: 20000
+    MinValue: 1
+    Description: Anonymous tier, requests per day shared by all anonymous clients.
+  KeyRateLimit:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    Description: Standard plan, steady requests per second per API key.
+  KeyBurstLimit:
+    Type: Number
+    Default: 20
+    MinValue: 1
+    Description: Standard plan, burst per API key.
+  KeyDailyQuota:
+    Type: Number
+    Default: 100000
+    MinValue: 1
+    Description: Standard plan, requests per day per API key.
+  StageRateLimit:
+    Type: Number
+    Default: 50
+    MinValue: 1
+    Description: Ceiling for the whole API, requests per second.
+  StageBurstLimit:
+    Type: Number
+    Default: 100
+    MinValue: 1
+    Description: Ceiling for the whole API, burst.
+
+  LogRetentionDays:
+    Type: Number
+    Default: 30
+    AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365]
+    Description: Retention of the function and access log groups.
+  AlarmTopicArn:
+    Type: String
+    Default: ""
+    Description: SNS topic for alarm notifications. Empty creates the alarms without actions.
+  EnableWaf:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Attach an AWS WAF web ACL with per-IP rate rules and the AWS IP reputation list (fixed monthly cost).
+  WafAnonymousLimitPer5Min:
+    Type: Number
+    Default: 300
+    MinValue: 10
+    Description: WAF, requests per client IP in 5 minutes without an Authorization header.
+  WafIpLimitPer5Min:
+    Type: Number
+    Default: 3000
+    MinValue: 10
+    Description: WAF, requests per client IP in 5 minutes, all requests.
+
+Rules:
+  DomainNeedsCertificateSource:
+    RuleCondition: !Not [!Equals [!Ref DomainName, ""]]
+    Assertions:
+      - Assert: !Or [!Not [!Equals [!Ref CertificateArn, ""]], !Not [!Equals [!Ref HostedZoneId, ""]]]
+        AssertDescription: With DomainName, set CertificateArn or HostedZoneId (to create a DNS-validated certificate).
+  ExecuteApiNeedsDomain:
+    RuleCondition: !Equals [!Ref DisableExecuteApiEndpoint, "true"]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref DomainName, ""]]
+        AssertDescription: DisableExecuteApiEndpoint needs a DomainName, or the API has no URL.
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+  HasZone: !Not [!Equals [!Ref HostedZoneId, ""]]
+  HasCertArn: !Not [!Equals [!Ref CertificateArn, ""]]
+  CreateCertificate: !And [!Condition HasDomain, !Not [!Condition HasCertArn]]
+  CreateAliasRecord: !And [!Condition HasDomain, !Condition HasZone]
+  AnonymousEnabled: !Equals [!Ref AnonymousTier, Enabled]
+  HasReservedConcurrency: !Not [!Equals [!Ref ReservedConcurrency, "0"]]
+  DisableDefaultEndpoint: !And [!Condition HasDomain, !Equals [!Ref DisableExecuteApiEndpoint, "true"]]
+  HasAlarmTopic: !Not [!Equals [!Ref AlarmTopicArn, ""]]
+  WafEnabled: !Equals [!Ref EnableWaf, "true"]
+
+Resources:
+  # ---------------------------------------------------------------- logs
+
+  ServerLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${NamePrefix}
+      RetentionInDays: !Ref LogRetentionDays
+
+  AuthorizerLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${NamePrefix}-authorizer
+      RetentionInDays: !Ref LogRetentionDays
+
+  AccessLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /aws/apigateway/${NamePrefix}-access
+      RetentionInDays: !Ref LogRetentionDays
+
+  # ---------------------------------------------------------------- functions
+
+  ServerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub ${NamePrefix} server function, writes its own log group only
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub ${ServerLogGroup.Arn}
+
+  AuthorizerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: !Sub ${NamePrefix} authorizer function, writes its own log group only
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub ${AuthorizerLogGroup.Arn}
+
+  ServerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Ref NamePrefix
+      Description: QoreChain MCP server, Streamable HTTP (stateless) on /mcp and /healthz
+      Runtime: nodejs22.x
+      Architectures: [!Ref Architecture]
+      Handler: index.handler
+      CodeUri: build/server
+      # Every deploy publishes a version behind the alias "live"; API Gateway calls the alias.
+      # Roll back by pointing the alias at the previous version (see README).
+      AutoPublishAlias: live
+      MemorySize: !Ref MemorySize
+      Timeout: !Ref FunctionTimeout
+      ReservedConcurrentExecutions: !If [HasReservedConcurrency, !Ref ReservedConcurrency, !Ref AWS::NoValue]
+      Role: !GetAtt ServerRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref ServerLogGroup
+        LogFormat: Text
+      Environment:
+        Variables:
+          NODE_ENV: production
+          QORECHAIN_MCP_DEFAULT_NETWORK: !Ref DefaultNetwork
+          QORECHAIN_MCP_RATE_LIMIT: !Ref InstanceRateLimitPerMinute
+          QORECHAIN_MCP_ALLOWED_ORIGINS: !Ref AllowedOrigins
+          # API Gateway checks the keys (authorizer + usage plans); the function stays keyless.
+          QORECHAIN_MCP_API_KEY_HASHES: ""
+
+  AuthorizerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${NamePrefix}-authorizer
+      Description: Maps "Authorization Bearer key" to its SHA-256 usage key, or to the anonymous usage key
+      Runtime: nodejs22.x
+      Architectures: [!Ref Architecture]
+      Handler: index.handler
+      CodeUri: build/authorizer
+      MemorySize: 128
+      Timeout: 3
+      Role: !GetAtt AuthorizerRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref AuthorizerLogGroup
+        LogFormat: Text
+      Environment:
+        Variables:
+          # The anonymous usage key is the stack's own UUID: unique, stable, and not a secret
+          # (clients can never present it, since the authorizer hashes whatever they send).
+          ANONYMOUS_USAGE_KEY: !If [AnonymousEnabled, !Select [2, !Split ["/", !Ref AWS::StackId]], ""]
+
+  # ---------------------------------------------------------------- API
+
+  RestApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: !Ref NamePrefix
+      Description: QoreChain MCP server
+      ApiKeySourceType: AUTHORIZER
+      DisableExecuteApiEndpoint: !If [DisableDefaultEndpoint, true, false]
+      EndpointConfiguration:
+        Types: [REGIONAL]
+
+  Authorizer:
+    Type: AWS::ApiGateway::Authorizer
+    Properties:
+      Name: !Sub ${NamePrefix}-authorizer
+      RestApiId: !Ref RestApi
+      Type: REQUEST
+      # No identity source and no caching: every request is mapped, also those without a header.
+      AuthorizerResultTtlInSeconds: 0
+      AuthorizerUri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerFunction.Arn}/invocations
+
+  AuthorizerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref AuthorizerFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${RestApi}/authorizers/${Authorizer}
+
+  ServerPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ServerFunction.Alias
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${RestApi}/*/*/*
+
+  McpResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: mcp
+
+  HealthResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref RestApi
+      ParentId: !GetAtt RestApi.RootResourceId
+      PathPart: healthz
+
+  # POST carries MCP; OPTIONS (CORS preflight), GET and DELETE reach the server too,
+  # which answers them as a stateless Streamable HTTP endpoint should.
+  McpMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref McpResource
+      HttpMethod: ANY
+      AuthorizationType: CUSTOM
+      AuthorizerId: !Ref Authorizer
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        TimeoutInMillis: 29000
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ServerFunctionAliaslive}/invocations
+
+  HealthMethod:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref RestApi
+      ResourceId: !Ref HealthResource
+      HttpMethod: GET
+      AuthorizationType: CUSTOM
+      AuthorizerId: !Ref Authorizer
+      ApiKeyRequired: true
+      Integration:
+        Type: AWS_PROXY
+        IntegrationHttpMethod: POST
+        TimeoutInMillis: 10000
+        Uri: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ServerFunctionAliaslive}/invocations
+
+  # Errors produced by API Gateway itself answer in the same JSON-RPC shape as the server.
+  ResponseUnauthorized:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref RestApi
+      ResponseType: UNAUTHORIZED
+      StatusCode: "401"
+      ResponseParameters:
+        gatewayresponse.header.WWW-Authenticate: "'Bearer realm=\"qorechain-mcp\"'"
+      ResponseTemplates:
+        application/json: '{"jsonrpc":"2.0","error":{"code":-32001,"message":"UNAUTHORIZED: a valid API key is required (Authorization: Bearer <key>)."},"id":null}'
+
+  ResponseInvalidKey:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref RestApi
+      ResponseType: INVALID_API_KEY
+      StatusCode: "401"
+      ResponseParameters:
+        gatewayresponse.header.WWW-Authenticate: "'Bearer realm=\"qorechain-mcp\"'"
+      ResponseTemplates:
+        application/json: '{"jsonrpc":"2.0","error":{"code":-32001,"message":"UNAUTHORIZED: unknown or disabled API key."},"id":null}'
+
+  ResponseThrottled:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref RestApi
+      ResponseType: THROTTLED
+      StatusCode: "429"
+      ResponseParameters:
+        gatewayresponse.header.Retry-After: "'1'"
+      ResponseTemplates:
+        application/json: '{"jsonrpc":"2.0","error":{"code":-32029,"message":"RATE_LIMITED: too many requests. Try again later."},"id":null}'
+
+  ResponseQuotaExceeded:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref RestApi
+      ResponseType: QUOTA_EXCEEDED
+      StatusCode: "429"
+      ResponseTemplates:
+        application/json: '{"jsonrpc":"2.0","error":{"code":-32029,"message":"RATE_LIMITED: daily quota reached. Try again tomorrow (UTC) or use an API key."},"id":null}'
+
+  ResponseNotFound:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref RestApi
+      ResponseType: MISSING_AUTHENTICATION_TOKEN
+      StatusCode: "404"
+      ResponseTemplates:
+        application/json: '{"error":"not found"}'
+
+  ResponseDefault5xx:
+    Type: AWS::ApiGateway::GatewayResponse
+    Properties:
+      RestApiId: !Ref RestApi
+      ResponseType: DEFAULT_5XX
+      ResponseTemplates:
+        application/json: '{"jsonrpc":"2.0","error":{"code":-32603,"message":"Internal error."},"id":null}'
+
+  # The API shape is fixed. If you change methods, rename this resource so that
+  # CloudFormation creates a new deployment.
+  Deployment20261027:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn:
+      - McpMethod
+      - HealthMethod
+      - ResponseUnauthorized
+      - ResponseInvalidKey
+      - ResponseThrottled
+      - ResponseQuotaExceeded
+      - ResponseNotFound
+      - ResponseDefault5xx
+    Properties:
+      RestApiId: !Ref RestApi
+      Description: QoreChain MCP server
+
+  Stage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref RestApi
+      DeploymentId: !Ref Deployment20261027
+      StageName: live
+      Description: QoreChain MCP server
+      TracingEnabled: false
+      AccessLogSetting:
+        DestinationArn: !GetAtt AccessLogGroup.Arn
+        # No client IP, no headers, no bodies.
+        Format: '{"requestId":"$context.requestId","time":"$context.requestTime","method":"$context.httpMethod","path":"$context.resourcePath","status":"$context.status","latencyMs":"$context.responseLatency","integrationMs":"$context.integrationLatency","principal":"$context.authorizer.principalId","apiKeyId":"$context.identity.apiKeyId","error":"$context.error.responseType"}'
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: !Ref StageRateLimit
+          ThrottlingBurstLimit: !Ref StageBurstLimit
+          LoggingLevel: "OFF"
+          DataTraceEnabled: false
+          MetricsEnabled: false
+
+  # ---------------------------------------------------------------- usage plans and keys
+
+  StandardPlan:
+    Type: AWS::ApiGateway::UsagePlan
+    Properties:
+      UsagePlanName: !Sub ${NamePrefix}-standard
+      Description: Per API key throttle and daily quota. Keys are added with keys.sh.
+      ApiStages:
+        - ApiId: !Ref RestApi
+          Stage: !Ref Stage
+      Throttle:
+        RateLimit: !Ref KeyRateLimit
+        BurstLimit: !Ref KeyBurstLimit
+      Quota:
+        Limit: !Ref KeyDailyQuota
+        Period: DAY
+
+  AnonymousPlan:
+    Type: AWS::ApiGateway::UsagePlan
+    Condition: AnonymousEnabled
+    Properties:
+      UsagePlanName: !Sub ${NamePrefix}-anonymous
+      Description: Requests without an API key, shared by all anonymous clients.
+      ApiStages:
+        - ApiId: !Ref RestApi
+          Stage: !Ref Stage
+      Throttle:
+        RateLimit: !Ref AnonymousRateLimit
+        BurstLimit: !Ref AnonymousBurstLimit
+      Quota:
+        Limit: !Ref AnonymousDailyQuota
+        Period: DAY
+
+  AnonymousKey:
+    Type: AWS::ApiGateway::ApiKey
+    Condition: AnonymousEnabled
+    Properties:
+      Name: !Sub ${NamePrefix}-anonymous
+      Description: Usage key of the anonymous tier (the stack UUID); not a client credential.
+      Enabled: true
+      Value: !Select [2, !Split ["/", !Ref AWS::StackId]]
+
+  AnonymousPlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Condition: AnonymousEnabled
+    Properties:
+      KeyId: !Ref AnonymousKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref AnonymousPlan
+
+  # ---------------------------------------------------------------- custom domain
+
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Condition: CreateCertificate
+    Properties:
+      DomainName: !Ref DomainName
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - DomainName: !Ref DomainName
+          HostedZoneId: !Ref HostedZoneId
+
+  CustomDomain:
+    Type: AWS::ApiGateway::DomainName
+    Condition: HasDomain
+    Properties:
+      DomainName: !Ref DomainName
+      RegionalCertificateArn: !If [HasCertArn, !Ref CertificateArn, !Ref Certificate]
+      SecurityPolicy: TLS_1_2
+      EndpointConfiguration:
+        Types: [REGIONAL]
+
+  BasePathMapping:
+    Type: AWS::ApiGateway::BasePathMapping
+    Condition: HasDomain
+    Properties:
+      DomainName: !Ref CustomDomain
+      RestApiId: !Ref RestApi
+      Stage: !Ref Stage
+
+  AliasRecord:
+    Type: AWS::Route53::RecordSet
+    Condition: CreateAliasRecord
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      Name: !Ref DomainName
+      Type: A
+      AliasTarget:
+        DNSName: !GetAtt CustomDomain.RegionalDomainName
+        HostedZoneId: !GetAtt CustomDomain.RegionalHostedZoneId
+        EvaluateTargetHealth: false
+
+  # ---------------------------------------------------------------- WAF (optional)
+
+  WebAcl:
+    Type: AWS::WAFv2::WebACL
+    Condition: WafEnabled
+    Properties:
+      Name: !Ref NamePrefix
+      Description: Per-IP rate limits and IP reputation for the MCP endpoint
+      Scope: REGIONAL
+      DefaultAction: { Allow: {} }
+      VisibilityConfig:
+        SampledRequestsEnabled: false
+        CloudWatchMetricsEnabled: true
+        MetricName: !Sub ${NamePrefix}-waf
+      CustomResponseBodies:
+        RateLimited:
+          ContentType: APPLICATION_JSON
+          Content: '{"jsonrpc":"2.0","error":{"code":-32029,"message":"RATE_LIMITED: too many requests from this address. Try again later."},"id":null}'
+      Rules:
+        - Name: ip-reputation
+          Priority: 0
+          OverrideAction: { None: {} }
+          Statement:
+            ManagedRuleGroupStatement:
+              VendorName: AWS
+              Name: AWSManagedRulesAmazonIpReputationList
+          VisibilityConfig:
+            SampledRequestsEnabled: false
+            CloudWatchMetricsEnabled: true
+            MetricName: !Sub ${NamePrefix}-waf-ip-reputation
+        - Name: anonymous-per-ip
+          Priority: 1
+          Action:
+            Block:
+              CustomResponse:
+                ResponseCode: 429
+                CustomResponseBodyKey: RateLimited
+          Statement:
+            RateBasedStatement:
+              Limit: !Ref WafAnonymousLimitPer5Min
+              EvaluationWindowSec: 300
+              AggregateKeyType: IP
+              ScopeDownStatement:
+                NotStatement:
+                  Statement:
+                    ByteMatchStatement:
+                      FieldToMatch: { SingleHeader: { Name: authorization } }
+                      PositionalConstraint: STARTS_WITH
+                      SearchString: "bearer "
+                      TextTransformations:
+                        - Priority: 0
+                          Type: LOWERCASE
+          VisibilityConfig:
+            SampledRequestsEnabled: false
+            CloudWatchMetricsEnabled: true
+            MetricName: !Sub ${NamePrefix}-waf-anonymous-per-ip
+        - Name: all-per-ip
+          Priority: 2
+          Action:
+            Block:
+              CustomResponse:
+                ResponseCode: 429
+                CustomResponseBodyKey: RateLimited
+          Statement:
+            RateBasedStatement:
+              Limit: !Ref WafIpLimitPer5Min
+              EvaluationWindowSec: 300
+              AggregateKeyType: IP
+          VisibilityConfig:
+            SampledRequestsEnabled: false
+            CloudWatchMetricsEnabled: true
+            MetricName: !Sub ${NamePrefix}-waf-all-per-ip
+
+  WebAclAssociation:
+    Type: AWS::WAFv2::WebACLAssociation
+    Condition: WafEnabled
+    Properties:
+      ResourceArn: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/restapis/${RestApi}/stages/${Stage}
+      WebACLArn: !GetAtt WebAcl.Arn
+
+  # ---------------------------------------------------------------- alarms
+
+  ThrottledMetricFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref AccessLogGroup
+      FilterPattern: '{ $.status = "429" }'
+      MetricTransformations:
+        - MetricNamespace: !Sub ${NamePrefix}
+          MetricName: Throttled429
+          MetricValue: "1"
+          DefaultValue: 0
+
+  AlarmApi5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub ${NamePrefix}-api-5xx
+      AlarmDescription: API Gateway 5xx responses (server errors, timeouts, integration failures)
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions:
+        - { Name: ApiName, Value: !Ref NamePrefix }
+        - { Name: Stage, Value: !Ref Stage }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+      OKActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  AlarmServerErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub ${NamePrefix}-function-errors
+      AlarmDescription: Server function errors (crashes or timeouts)
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref ServerFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+      OKActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  AlarmAuthorizerErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub ${NamePrefix}-authorizer-errors
+      AlarmDescription: Authorizer function errors (refused keys are not errors)
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref AuthorizerFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 50
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+      OKActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  AlarmFunctionThrottles:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub ${NamePrefix}-function-throttles
+      AlarmDescription: Server function throttled by Lambda concurrency
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref ServerFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+      OKActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+  AlarmRateLimited:
+    Type: AWS::CloudWatch::Alarm
+    DependsOn: ThrottledMetricFilter
+    Properties:
+      AlarmName: !Sub ${NamePrefix}-rate-limited
+      AlarmDescription: Many HTTP 429 answers (usage plan throttle or quota, or stage limit)
+      Namespace: !Ref NamePrefix
+      MetricName: Throttled429
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 100
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+      OKActions: !If [HasAlarmTopic, [!Ref AlarmTopicArn], !Ref AWS::NoValue]
+
+Outputs:
+  McpUrl:
+    Description: MCP endpoint
+    Value: !If
+      - HasDomain
+      - !Sub https://${DomainName}/mcp
+      - !Sub https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${Stage}/mcp
+  ExecuteApiUrl:
+    Description: Default endpoint (works before DNS, unless disabled)
+    Value: !Sub https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/${Stage}
+  RegionalDomainName:
+    Condition: HasDomain
+    Description: Target for a CNAME or alias when the hosted zone is not managed by this stack
+    Value: !GetAtt CustomDomain.RegionalDomainName
+  RestApiId:
+    Value: !Ref RestApi
+  StageName:
+    Value: !Ref Stage
+  StandardUsagePlanId:
+    Description: Usage plan that keys.sh adds new API keys to
+    Value: !Ref StandardPlan
+  AnonymousUsagePlanId:
+    Condition: AnonymousEnabled
+    Value: !Ref AnonymousPlan
+  ServerFunctionName:
+    Value: !Ref ServerFunction
+  AuthorizerFunctionName:
+    Value: !Ref AuthorizerFunction
+  AccessLogGroupName:
+    Value: !Ref AccessLogGroup
+  WebAclArn:
+    Condition: WafEnabled
+    Value: !GetAtt WebAcl.Arn

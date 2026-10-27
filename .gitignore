@@ -18,3 +18,9 @@ __pycache__/
 .venv/
 python/dist/
 python/build/
+
+# AWS deployment build output
+deploy/aws/build/
+deploy/aws/packaged.yaml
+.aws-sam/
+*.key
