@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling==1.32.4"]
+build-backend = "hatchling.build"
+
+[project]
+name = "qorechain-mcp"
+version = "0.1.0"
+description = "MCP server with read access to QoreChain: blocks, transactions, accounts, validators, hybrid ML-DSA-87 signature status, simulation and unsigned transfers."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "QoreChain Association" }]
+requires-python = ">=3.10"
+keywords = ["qorechain", "mcp", "model-context-protocol", "blockchain", "ml-dsa", "agents"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+  "mcp==2.3.0",
+  "dilithium-py==1.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.1.1",
+  "ruff==0.17.0",
+  "build==1.6.1",
+  "twine==7.0.0",
+]
+
+[project.scripts]
+qorechain-mcp = "qorechain_mcp.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/qorechain/qorechain-mcp"
+Source = "https://github.com/qorechain/qorechain-mcp/tree/main/python"
+Issues = "https://github.com/qorechain/qorechain-mcp/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/qorechain_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/qorechain_mcp", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 200
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP035"]
