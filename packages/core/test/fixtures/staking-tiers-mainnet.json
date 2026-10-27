@@ -1,0 +1,64 @@
+{
+ "scenario": "staking-tiers-mainnet",
+ "recorded_at": "2026-10-27T18:40:58.104Z",
+ "exchanges": [
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/qorechain/stakingtier/v1/pool",
+   "status": 200,
+   "response": {
+    "balance": "1454670542",
+    "outstanding": "1454670542",
+    "surplus": "0",
+    "total_minted": "1454670542",
+    "total_paid": "0",
+    "total_forfeited": "0",
+    "total_penalty_burned": "0",
+    "last_settle_time": "1793094851",
+    "last_settle_height": "3844800",
+    "last_owed": "721500677",
+    "last_funded": "721500677",
+    "last_minted": "721500677",
+    "last_base_apy_bps": "1558.086037238548074784",
+    "lock_count": "0"
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/qorechain/stakingtier/v1/params",
+   "status": 200,
+   "response": {
+    "lock_tiers": [
+     {
+      "months": 3,
+      "bonus_bps": 150
+     },
+     {
+      "months": 6,
+      "bonus_bps": 300
+     },
+     {
+      "months": 12,
+      "bonus_bps": 500
+     }
+    ],
+    "light_node_bonus_bps": 200,
+    "validator_bonus_bps": 300,
+    "max_total_apy_bps": 2500,
+    "early_unlock_penalty_bps": 500,
+    "enabled": true,
+    "min_lock_amount": "10000000"
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/qorechain/stakingtier/v1/locks/qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+   "status": 200,
+   "response": {
+    "locks": [],
+    "claimable": "0",
+    "total_claimable": "0"
+   }
+  }
+ ]
+}

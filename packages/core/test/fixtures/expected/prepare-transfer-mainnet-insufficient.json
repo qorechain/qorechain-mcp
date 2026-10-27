@@ -1,0 +1,66 @@
+{
+ "tool": "prepare_transfer",
+ "input": {
+  "network": "mainnet",
+  "from": "qor1tuvretves20x6uaun0kylnkpfgdz3swe7vssqt",
+  "to": "qor15erfwy90xguwulf43tuhhms2drwu7un6c977nw",
+  "amount": "1000000"
+ },
+ "ok": true,
+ "output": {
+  "network": "mainnet",
+  "chain_id": "qorechain-vladi",
+  "sign_mode": "SIGN_MODE_DIRECT",
+  "sign_doc": {
+   "chain_id": "qorechain-vladi",
+   "account_number": "259",
+   "body_bytes": "Co8BChwvY29zbW9zLmJhbmsudjFiZXRhMS5Nc2dTZW5kEm8KKnFvcjF0dXZyZXR2ZXMyMHg2dWF1bjBreWxua3BmZ2R6M3N3ZTd2c3NxdBIqcW9yMTVlcmZ3eTkweGd1d3VsZjQzdHVoaG1zMmRyd3U3dW42Yzk3N253GhUKBHVxb3ISDTEwMDAwMDAwMDAwMDA=",
+   "auth_info_bytes": "ClAKRgofL2Nvc21vcy5jcnlwdG8uc2VjcDI1NmsxLlB1YktleRIjCiECz46Pnl8vWqRwVZI2L6gWaAhyOJGwl/MQM1e1Tl9HssQSBAoCCAEYAxITCg0KBHVxb3ISBTMwMDAwEOCnEg=="
+  },
+  "sign_doc_bytes": "CpIBCo8BChwvY29zbW9zLmJhbmsudjFiZXRhMS5Nc2dTZW5kEm8KKnFvcjF0dXZyZXR2ZXMyMHg2dWF1bjBreWxua3BmZ2R6M3N3ZTd2c3NxdBIqcW9yMTVlcmZ3eTkweGd1d3VsZjQzdHVoaG1zMmRyd3U3dW42Yzk3N253GhUKBHVxb3ISDTEwMDAwMDAwMDAwMDASZwpQCkYKHy9jb3Ntb3MuY3J5cHRvLnNlY3AyNTZrMS5QdWJLZXkSIwohAs+Oj55fL1qkcFWSNi+oFmgIcjiRsJfzEDNXtU5fR7LEEgQKAggBGAMSEwoNCgR1cW9yEgUzMDAwMBDgpxIaD3FvcmVjaGFpbi12bGFkaSCDAg==",
+  "unsigned_tx_base64": "CpIBCo8BChwvY29zbW9zLmJhbmsudjFiZXRhMS5Nc2dTZW5kEm8KKnFvcjF0dXZyZXR2ZXMyMHg2dWF1bjBreWxua3BmZ2R6M3N3ZTd2c3NxdBIqcW9yMTVlcmZ3eTkweGd1d3VsZjQzdHVoaG1zMmRyd3U3dW42Yzk3N253GhUKBHVxb3ISDTEwMDAwMDAwMDAwMDASZwpQCkYKHy9jb3Ntb3MuY3J5cHRvLnNlY3AyNTZrMS5QdWJLZXkSIwohAs+Oj55fL1qkcFWSNi+oFmgIcjiRsJfzEDNXtU5fR7LEEgQKAggBGAMSEwoNCgR1cW9yEgUzMDAwMBDgpxIaAA==",
+  "readable": {
+   "message_type": "/cosmos.bank.v1beta1.MsgSend",
+   "from_address": "qor1tuvretves20x6uaun0kylnkpfgdz3swe7vssqt",
+   "to_address": "qor15erfwy90xguwulf43tuhhms2drwu7un6c977nw",
+   "amount": {
+    "denom": "uqor",
+    "amount": "1000000000000",
+    "display": "1000000 QOR"
+   },
+   "memo": "",
+   "fee": {
+    "denom": "uqor",
+    "amount": "30000",
+    "display": "0.03 QOR"
+   },
+   "gas_limit": "300000",
+   "sequence": "3",
+   "account_number": "259"
+  },
+  "checks": {
+   "public_key_known": true,
+   "pq_key_registered": true,
+   "spendable_uqor": "0",
+   "covers_amount_and_fee": false,
+   "simulated": true,
+   "simulation_ok": false,
+   "refusal": {
+    "codespace": "sdk",
+    "code": 5,
+    "message": "Insufficient funds for the transfer or the fee."
+   }
+  },
+  "warnings": [
+   "This is a mainnet transfer of real QOR. Check the recipient and amount before signing.",
+   "The spendable balance does not cover the amount plus the fee.",
+   "The network would refuse this transfer now: Insufficient funds for the transfer or the fee."
+  ],
+  "next_steps": [
+   "Show the readable summary to the account owner and let them confirm it.",
+   "With the QoreX wallet: pass the MsgSend from readable to window.qorex.native.signAndBroadcast; QoreX builds, signs with both keys and broadcasts, and sets its own fee.",
+   "With QoreSign (a wallet or backend holding the owner's keys): signHybrid with this body_bytes, auth_info_bytes, chain_id and account_number adds the ML-DSA-87 layer and the secp256k1 signature; then broadcast the TxRaw with POST https://api.qore.host/cosmos/tx/v1beta1/txs.",
+   "Then read the result with get_transaction."
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "tool": "get_transaction",
+ "input": {
+  "network": "testnet",
+  "hash": "EC5C56690AD2D00D1ABD0BAAB7884257CA990D037A2F2223419500E242CB0BA4"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "hash": "EC5C56690AD2D00D1ABD0BAAB7884257CA990D037A2F2223419500E242CB0BA4",
+  "evm_hash": null,
+  "height": "8971490",
+  "time": "2026-10-27T17:16:41Z",
+  "success": false,
+  "failure": {
+   "codespace": "erc20",
+   "code": 4,
+   "message": "The network refused the transaction (codespace \"erc20\", code 4)."
+  },
+  "gas_used": "171163",
+  "gas_wanted": "600000",
+  "fee": [
+   {
+    "denom": "uqor",
+    "amount": "60000",
+    "display": "0.06 QOR"
+   }
+  ],
+  "memo": "",
+  "message_count": 1,
+  "messages": [
+   {
+    "type_url": "/cosmos.evm.erc20.v1.MsgConvertCoin",
+    "fields": {
+     "sender": "qor198t96jzutut944z244fjt26uku2wmp5czsvnpc",
+     "receiver": "0x29d65d485c5f165ad44aad5325ab5cb714ed8698"
+    }
+   }
+  ],
+  "signers": [
+   {
+    "public_key_type": "eth_secp256k1",
+    "address": "qor198t96jzutut944z244fjt26uku2wmp5czsvnpc"
+   }
+  ],
+  "security": {
+   "tier": "pqc",
+   "description": "Hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature.",
+   "pqc_layer_count": 1
+  },
+  "explorer_url": "https://explore.qore.network/tx/EC5C56690AD2D00D1ABD0BAAB7884257CA990D037A2F2223419500E242CB0BA4"
+ }
+}

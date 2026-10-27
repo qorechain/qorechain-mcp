@@ -1,0 +1,30 @@
+{
+ "tool": "get_pq_status",
+ "input": {
+  "network": "testnet",
+  "target": "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "kind": "transaction",
+  "address_status": null,
+  "transaction_status": {
+   "hash": "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152",
+   "height": "8972405",
+   "tier": "pqc",
+   "tier_description": "Hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature.",
+   "pqc_layer_count": 1,
+   "has_exactly_one_pqc_layer": true,
+   "signer": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+   "signer_source": "public_key",
+   "verification": {
+    "checked": true,
+    "verified": true,
+    "sign_bytes_version": "v2",
+    "reason": null
+   }
+  },
+  "notes": []
+ }
+}

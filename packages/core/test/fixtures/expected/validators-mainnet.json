@@ -1,0 +1,67 @@
+{
+ "tool": "get_validators",
+ "input": {
+  "network": "mainnet",
+  "limit": 5
+ },
+ "ok": true,
+ "output": {
+  "network": "mainnet",
+  "status": "bonded",
+  "count": 8,
+  "total_bonded": "60310193068131",
+  "validators": [
+   {
+    "operator_address": "qorvaloper136thguvxkq0rhej7020nv5am76ycnd94tmgwa9",
+    "moniker": "spin",
+    "status": "bonded",
+    "jailed": false,
+    "tokens": "21392561124649",
+    "tokens_display": "21392561.124649 QOR",
+    "voting_power_percent": "35.47",
+    "commission_rate_percent": "10"
+   },
+   {
+    "operator_address": "qorvaloper183ced6naqad9plj7wqzc7nejjqnkdrpwxvmm8h",
+    "moniker": "photon",
+    "status": "bonded",
+    "jailed": false,
+    "tokens": "6421664917754",
+    "tokens_display": "6421664.917754 QOR",
+    "voting_power_percent": "10.64",
+    "commission_rate_percent": "10"
+   },
+   {
+    "operator_address": "qorvaloper16mu37elqqggt8nnpjp077nsx4484wl9fwlv4gk",
+    "moniker": "boson",
+    "status": "bonded",
+    "jailed": false,
+    "tokens": "6141079270726",
+    "tokens_display": "6141079.270726 QOR",
+    "voting_power_percent": "10.18",
+    "commission_rate_percent": "10"
+   },
+   {
+    "operator_address": "qorvaloper10wukhx8826hpf9v76hdcy0nnsqc7asyksgtjrx",
+    "moniker": "Sagano",
+    "status": "bonded",
+    "jailed": false,
+    "tokens": "5819558000000",
+    "tokens_display": "5819558 QOR",
+    "voting_power_percent": "9.64",
+    "commission_rate_percent": "10"
+   },
+   {
+    "operator_address": "qorvaloper1egknepxlhfk86vlvvjqvl5pa8tw7dse3yc480h",
+    "moniker": "Kestrel",
+    "status": "bonded",
+    "jailed": false,
+    "tokens": "5215453263963",
+    "tokens_display": "5215453.263963 QOR",
+    "voting_power_percent": "8.64",
+    "commission_rate_percent": "10"
+   }
+  ],
+  "truncated": true
+ }
+}

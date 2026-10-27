@@ -1,0 +1,12 @@
+{
+ "tool": "get_transaction",
+ "input": {
+  "network": "testnet",
+  "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+ },
+ "ok": false,
+ "error": {
+  "code": "NOT_FOUND",
+  "message": "No transaction with this hash on this network."
+ }
+}

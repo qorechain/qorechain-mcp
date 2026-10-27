@@ -1,0 +1,32 @@
+{
+ "tool": "get_pq_status",
+ "input": {
+  "network": "testnet",
+  "target": "0xbe1fbd6830d7ddad8a13b26601e6227254c6f8dc7e7bd25ec7d332336e3e2a87"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "kind": "transaction",
+  "address_status": null,
+  "transaction_status": {
+   "hash": "43509CB7551E7D5FD406DAAD300A15EC5FE46230C801EB2321D404F495D1FFBD",
+   "height": "8965689",
+   "tier": "classical",
+   "tier_description": "EVM-lane transaction: keccak-256 and secp256k1, no ML-DSA-87 layer.",
+   "pqc_layer_count": 0,
+   "has_exactly_one_pqc_layer": false,
+   "signer": "qor1npvwllfr9dqr8erajqqr6s0vxnk2ak55am9g2c",
+   "signer_source": "evm_message",
+   "verification": {
+    "checked": false,
+    "verified": null,
+    "sign_bytes_version": null,
+    "reason": "evm_lane"
+   }
+  },
+  "notes": [
+   "EVM-lane transactions carry no ML-DSA-87 layer. An account protects its EVM lane by registering a key and opening a bounded EVM window from the native lane."
+  ]
+ }
+}

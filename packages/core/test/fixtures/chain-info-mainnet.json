@@ -1,0 +1,443 @@
+{
+ "scenario": "chain-info-mainnet",
+ "recorded_at": "2026-10-27T18:40:54.885Z",
+ "exchanges": [
+  {
+   "method": "GET",
+   "url": "https://rpc.qore.host/status",
+   "status": 200,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": -1,
+    "result": {
+     "node_info": {
+      "network": "qorechain-vladi"
+     },
+     "sync_info": {
+      "latest_block_hash": "595C5336F5F567D6CD2D2E5DEB9CD21F5522DD432C6B9B88538E94D4729C3693",
+      "latest_app_hash": "1B832F9E3AF1812501E3F14A5FA81BB234BEB5FFF91216A8265432E3B4E1AC1C",
+      "latest_block_height": "3854868",
+      "latest_block_time": "2026-10-27T18:40:50.303731473Z",
+      "earliest_block_hash": "64487EF655B707361C421DFE3334385A7A92BF6491358B7233F4913154BC64AD",
+      "earliest_app_hash": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "earliest_block_height": "1",
+      "earliest_block_time": "2026-06-29T17:03:09.395855717Z",
+      "catching_up": false
+     }
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/qorechain/pqc/v1/protocol_features",
+   "status": 200,
+   "response": {
+    "features": [
+     {
+      "name": "evm-locked-balance-scaling",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "staking-redelegation-slash-cap",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "inflation-epoch-scaling",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "burn-staker-share-to-stakers",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "ai-tx-rate-limit",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-sign-bytes-v2",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-pqc-authorisation-window",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-7702-authority-consent",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-delegated-actor-settlement",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-7702-failed-tx-authorizations",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "multisig-signature-bound",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "staking-admission-gate",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "amm-swap-integrity",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "amm-protocol-fee",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "amm-swap-impact-cap",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "abstractaccount-spending-policy",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-unprotected-tx-refusal",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-create-nonce-preserve",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "erc20-ibc-refund-isolation",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "module-account-guard",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "bridge-validation",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "burn-failed-tx",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "inflation-emission-cap-guard",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "gov-proposer-reward-cap",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-ecdsa-pubkey-validation",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "multilayer-params-route",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "rdk-integrity",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "svm-base58-canonical",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-ante-parity",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "gas-abstraction-fees",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "reputation-scoring",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "rlconsensus-policy-validation",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "ai-cosmos-anomaly",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "license-authority-update",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-keyed-account-maintenance-hybrid",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-registration-integrity",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-rotation-replay-guard",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-algorithm-governance-guards",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-hybrid-single-extension",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-keyless-extension-closed",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-pqc-window-targets",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "rdk-escrow-ledger",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "crossvm-queue-atomicity",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "evm-precompile-hardening",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "stake-authz-canonical-validator",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "vesting-create-self-only",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "inflation-year-by-epoch-length",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "abstractaccount-hardening",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "rlconsensus-param-bounds",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "amm-endblock-bound",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "burn-record-pruning",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "lightnode-monthly-cap",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "lightnode-registration-window",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "rdk-challenge-window-time",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "pqc-possession-flag",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "bridge-validator-key-pop",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "staking-tiers",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     },
+     {
+      "name": "inflation-target-apy",
+      "enabled": true,
+      "known": true,
+      "staged": false
+     }
+    ],
+    "height": "3854868"
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/cosmos/upgrade/v1beta1/applied_plan/v3.2.5",
+   "status": 200,
+   "response": {
+    "height": "0"
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/cosmos/base/node/v1beta1/config",
+   "status": 200,
+   "response": {
+    "minimum_gas_price": "0.100000000000000000uqor",
+    "pruning_keep_recent": "0",
+    "pruning_interval": "0",
+    "halt_height": "0"
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/cosmos/upgrade/v1beta1/current_plan",
+   "status": 200,
+   "response": {
+    "plan": null
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api.qore.host/cosmos/evm/vm/v1/params",
+   "status": 200,
+   "response": {
+    "params": {
+     "evm_denom": "uqor",
+     "extra_eips": [],
+     "evm_channels": [],
+     "access_control": {
+      "create": {
+       "access_type": "ACCESS_TYPE_PERMISSIONLESS",
+       "access_control_list": []
+      },
+      "call": {
+       "access_type": "ACCESS_TYPE_PERMISSIONLESS",
+       "access_control_list": []
+      }
+     },
+     "active_static_precompiles": [],
+     "history_serve_window": "8192",
+     "extended_denom_options": {
+      "extended_denom": "aqor"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "tool": "get_pq_status",
+ "input": {
+  "network": "testnet",
+  "target": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "kind": "address",
+  "address_status": {
+   "address": {
+    "bech32": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+    "hex": "0xF1E70C24817E00aee286f7275e14e61cABD20741"
+   },
+   "registered": true,
+   "algorithm": "ML-DSA-87",
+   "algorithm_id": 1,
+   "key_type": "hybrid",
+   "possession_proven": false,
+   "evm_window": {
+    "found": false,
+    "live": false,
+    "opened_height": "0",
+    "expiry_height": "0",
+    "max_txs": "0",
+    "used_txs": "0",
+    "remaining_txs": "0",
+    "remaining_blocks": "0",
+    "max_value_uqor": "0",
+    "used_value_uqor": "0",
+    "remaining_value_uqor": "0",
+    "native_only": false,
+    "allowed_targets": []
+   }
+  },
+  "transaction_status": null,
+  "notes": [
+   "On testnet the EVM precompile 0x...0A02 also returns the key status to contracts."
+  ]
+ }
+}

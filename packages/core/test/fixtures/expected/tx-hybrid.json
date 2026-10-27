@@ -1,0 +1,63 @@
+{
+ "tool": "get_transaction",
+ "input": {
+  "network": "testnet",
+  "hash": "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "hash": "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152",
+  "evm_hash": null,
+  "height": "8972405",
+  "time": "2026-10-27T17:36:57Z",
+  "success": true,
+  "failure": null,
+  "gas_used": "217007",
+  "gas_wanted": "400000",
+  "fee": [
+   {
+    "denom": "uqor",
+    "amount": "60000",
+    "display": "0.06 QOR"
+   }
+  ],
+  "memo": "qorechain fest faucet",
+  "message_count": 1,
+  "messages": [
+   {
+    "type_url": "/cosmos.bank.v1beta1.MsgSend",
+    "fields": {
+     "from_address": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+     "to_address": "qor15erfwy90xguwulf43tuhhms2drwu7un6c977nw",
+     "amount": [
+      {
+       "denom": "erc20:0x02292293c13880a26242690eb70a0e42B8E91c28",
+       "amount": "500000000000000000"
+      },
+      {
+       "denom": "erc20:0x4604e7E45b2ecdbfbDc157103f5B2b62cb16451A",
+       "amount": "2000000"
+      },
+      {
+       "denom": "erc20:0x97143B771D34ddb9130b807b135Ae675A5a963CA",
+       "amount": "1000000000"
+      }
+     ]
+    }
+   }
+  ],
+  "signers": [
+   {
+    "public_key_type": "secp256k1",
+    "address": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08"
+   }
+  ],
+  "security": {
+   "tier": "pqc",
+   "description": "Hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature.",
+   "pqc_layer_count": 1
+  },
+  "explorer_url": "https://explore.qore.network/tx/F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152"
+ }
+}

@@ -1,0 +1,272 @@
+{
+ "tool": "get_chain_info",
+ "input": {
+  "network": "mainnet"
+ },
+ "ok": true,
+ "output": {
+  "network": "mainnet",
+  "chain_id": "qorechain-vladi",
+  "evm_chain_id": 9801,
+  "latest_block": {
+   "height": "3854868",
+   "time": "2026-10-27T18:40:50.303731473Z"
+  },
+  "earliest_available_height": "1",
+  "catching_up": false,
+  "denom": {
+   "base": "uqor",
+   "display": "QOR",
+   "exponent": 6
+  },
+  "min_gas_price": "0.1",
+  "sign_bytes_version": "v2",
+  "exact_gas_simulation": false,
+  "pending_upgrade": null,
+  "protocol_features": [
+   {
+    "name": "evm-locked-balance-scaling",
+    "enabled": true
+   },
+   {
+    "name": "staking-redelegation-slash-cap",
+    "enabled": true
+   },
+   {
+    "name": "inflation-epoch-scaling",
+    "enabled": true
+   },
+   {
+    "name": "burn-staker-share-to-stakers",
+    "enabled": true
+   },
+   {
+    "name": "ai-tx-rate-limit",
+    "enabled": true
+   },
+   {
+    "name": "pqc-sign-bytes-v2",
+    "enabled": true
+   },
+   {
+    "name": "evm-pqc-authorisation-window",
+    "enabled": true
+   },
+   {
+    "name": "evm-7702-authority-consent",
+    "enabled": true
+   },
+   {
+    "name": "evm-delegated-actor-settlement",
+    "enabled": true
+   },
+   {
+    "name": "evm-7702-failed-tx-authorizations",
+    "enabled": true
+   },
+   {
+    "name": "multisig-signature-bound",
+    "enabled": true
+   },
+   {
+    "name": "staking-admission-gate",
+    "enabled": true
+   },
+   {
+    "name": "amm-swap-integrity",
+    "enabled": true
+   },
+   {
+    "name": "amm-protocol-fee",
+    "enabled": true
+   },
+   {
+    "name": "amm-swap-impact-cap",
+    "enabled": true
+   },
+   {
+    "name": "abstractaccount-spending-policy",
+    "enabled": true
+   },
+   {
+    "name": "evm-unprotected-tx-refusal",
+    "enabled": true
+   },
+   {
+    "name": "evm-create-nonce-preserve",
+    "enabled": true
+   },
+   {
+    "name": "erc20-ibc-refund-isolation",
+    "enabled": true
+   },
+   {
+    "name": "module-account-guard",
+    "enabled": true
+   },
+   {
+    "name": "bridge-validation",
+    "enabled": true
+   },
+   {
+    "name": "burn-failed-tx",
+    "enabled": true
+   },
+   {
+    "name": "inflation-emission-cap-guard",
+    "enabled": true
+   },
+   {
+    "name": "gov-proposer-reward-cap",
+    "enabled": true
+   },
+   {
+    "name": "pqc-ecdsa-pubkey-validation",
+    "enabled": true
+   },
+   {
+    "name": "multilayer-params-route",
+    "enabled": true
+   },
+   {
+    "name": "rdk-integrity",
+    "enabled": true
+   },
+   {
+    "name": "svm-base58-canonical",
+    "enabled": true
+   },
+   {
+    "name": "evm-ante-parity",
+    "enabled": true
+   },
+   {
+    "name": "gas-abstraction-fees",
+    "enabled": true
+   },
+   {
+    "name": "reputation-scoring",
+    "enabled": true
+   },
+   {
+    "name": "rlconsensus-policy-validation",
+    "enabled": true
+   },
+   {
+    "name": "ai-cosmos-anomaly",
+    "enabled": true
+   },
+   {
+    "name": "license-authority-update",
+    "enabled": true
+   },
+   {
+    "name": "pqc-keyed-account-maintenance-hybrid",
+    "enabled": true
+   },
+   {
+    "name": "pqc-registration-integrity",
+    "enabled": true
+   },
+   {
+    "name": "pqc-rotation-replay-guard",
+    "enabled": true
+   },
+   {
+    "name": "pqc-algorithm-governance-guards",
+    "enabled": true
+   },
+   {
+    "name": "pqc-hybrid-single-extension",
+    "enabled": true
+   },
+   {
+    "name": "pqc-keyless-extension-closed",
+    "enabled": true
+   },
+   {
+    "name": "evm-pqc-window-targets",
+    "enabled": true
+   },
+   {
+    "name": "rdk-escrow-ledger",
+    "enabled": true
+   },
+   {
+    "name": "crossvm-queue-atomicity",
+    "enabled": true
+   },
+   {
+    "name": "evm-precompile-hardening",
+    "enabled": true
+   },
+   {
+    "name": "stake-authz-canonical-validator",
+    "enabled": true
+   },
+   {
+    "name": "vesting-create-self-only",
+    "enabled": true
+   },
+   {
+    "name": "inflation-year-by-epoch-length",
+    "enabled": true
+   },
+   {
+    "name": "abstractaccount-hardening",
+    "enabled": true
+   },
+   {
+    "name": "rlconsensus-param-bounds",
+    "enabled": true
+   },
+   {
+    "name": "amm-endblock-bound",
+    "enabled": true
+   },
+   {
+    "name": "burn-record-pruning",
+    "enabled": true
+   },
+   {
+    "name": "lightnode-monthly-cap",
+    "enabled": true
+   },
+   {
+    "name": "lightnode-registration-window",
+    "enabled": true
+   },
+   {
+    "name": "rdk-challenge-window-time",
+    "enabled": true
+   },
+   {
+    "name": "pqc-possession-flag",
+    "enabled": true
+   },
+   {
+    "name": "bridge-validator-key-pop",
+    "enabled": true
+   },
+   {
+    "name": "staking-tiers",
+    "enabled": true
+   },
+   {
+    "name": "inflation-target-apy",
+    "enabled": true
+   }
+  ],
+  "evm": {
+   "chain_id": 9801,
+   "active_precompiles": [],
+   "pqc_precompiles_active": false
+  },
+  "endpoints": {
+   "rest": "https://api.qore.host",
+   "rpc": "https://rpc.qore.host",
+   "evm": "https://evm.qore.host",
+   "explorer": "https://explore.qore.network"
+  }
+ }
+}

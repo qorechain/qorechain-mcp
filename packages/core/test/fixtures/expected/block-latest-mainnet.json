@@ -1,0 +1,19 @@
+{
+ "tool": "get_block",
+ "input": {
+  "network": "mainnet"
+ },
+ "ok": true,
+ "output": {
+  "network": "mainnet",
+  "height": "3854869",
+  "hash": "BDC9C7F6AE159F8725947558E842B5838D1FCE08DC495DB0649A910019AD0663",
+  "time": "2026-10-27T18:40:52.616592358Z",
+  "chain_id": "qorechain-vladi",
+  "proposer_address": "B1CDC8C45DA1FFF9BA5A01320F16FC7460E90B8F",
+  "tx_count": 0,
+  "tx_hashes": [],
+  "tx_hashes_truncated": false,
+  "explorer_url": "https://explore.qore.network/block/3854869"
+ }
+}

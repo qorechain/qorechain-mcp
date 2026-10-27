@@ -1,0 +1,59 @@
+{
+ "tool": "search",
+ "input": {
+  "network": "testnet",
+  "query": "0xF1E70C24817E00aee286f7275e14e61cABD20741"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "kind": "address",
+  "result": {
+   "network": "testnet",
+   "address": {
+    "bech32": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+    "hex": "0xF1E70C24817E00aee286f7275e14e61cABD20741"
+   },
+   "exists": true,
+   "account_type": "base",
+   "account_number": "14917",
+   "sequence": "5",
+   "public_key_type": "secp256k1",
+   "balances": [
+    {
+     "denom": "erc20:0x02292293c13880a26242690eb70a0e42B8E91c28",
+     "amount": "1499000000000000000000"
+    },
+    {
+     "denom": "erc20:0x4604e7E45b2ecdbfbDc157103f5B2b62cb16451A",
+     "amount": "5996000000"
+    },
+    {
+     "denom": "erc20:0x97143B771D34ddb9130b807b135Ae675A5a963CA",
+     "amount": "2998000000000"
+    },
+    {
+     "denom": "uqor",
+     "amount": "198920000",
+     "display": "198.92 QOR"
+    }
+   ],
+   "balances_truncated": false,
+   "staked": {
+    "amount": "0",
+    "display": "0 QOR",
+    "delegation_count": 0
+   },
+   "pq_key_registered": true,
+   "is_contract": false,
+   "explorer_url": "https://explore.qore.network/address/qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08"
+  },
+  "follow_up": {
+   "tool": "get_address_info",
+   "arguments": {
+    "network": "testnet",
+    "address": "0xF1E70C24817E00aee286f7275e14e61cABD20741"
+   }
+  }
+ }
+}

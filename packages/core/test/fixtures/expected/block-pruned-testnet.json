@@ -1,0 +1,15 @@
+{
+ "tool": "get_block",
+ "input": {
+  "network": "testnet",
+  "height": "5"
+ },
+ "ok": false,
+ "error": {
+  "code": "NOT_FOUND",
+  "message": "Height 5 is pruned on this node; the lowest available height is 8790799.",
+  "details": {
+   "earliest_available_height": "8790799"
+  }
+ }
+}

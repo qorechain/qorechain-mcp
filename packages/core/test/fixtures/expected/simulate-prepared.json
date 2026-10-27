@@ -1,0 +1,42 @@
+{
+ "tool": "simulate_tx",
+ "input": {
+  "network": "testnet",
+  "tx_base64": "CpIBCokBChwvY29zbW9zLmJhbmsudjFiZXRhMS5Nc2dTZW5kEmkKKnFvcjE3OG5zY2Z5cDBjcTJhYzV4N3VuNHU5OHhyajRheXA2cHQwa3cwOBIqcW9yMTVlcmZ3eTkweGd1d3VsZjQzdHVoaG1zMmRyd3U3dW42Yzk3N253Gg8KBHVxb3ISBzE1MDAwMDASBHRlc3QSZwpQCkYKHy9jb3Ntb3MuY3J5cHRvLnNlY3AyNTZrMS5QdWJLZXkSIwohAoCCfTW/vXg0bhMBRGoKgtmMoLCF8ffyC/Jc72jRxj4+EgQKAggBGAUSEwoNCgR1cW9yEgUxNzI4NhC4xgoaAA=="
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "ok": true,
+  "refusal": null,
+  "gas_used": "167815",
+  "suggested_gas_limit": "173172",
+  "exact_simulation": true,
+  "pqc_layer_present": false,
+  "pqc_placeholder_added": true,
+  "balance_deltas": [
+   {
+    "address": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+    "denom": "uqor",
+    "delta": "-1517286"
+   },
+   {
+    "address": "qor17xpfvakm2amg962yls6f84z3kell8c5lyj5r7l",
+    "denom": "uqor",
+    "delta": "17286"
+   },
+   {
+    "address": "qor15erfwy90xguwulf43tuhhms2drwu7un6c977nw",
+    "denom": "uqor",
+    "delta": "1500000"
+   }
+  ],
+  "event_types": [
+   "coin_spent",
+   "coin_received",
+   "transfer",
+   "message",
+   "tx"
+  ]
+ }
+}

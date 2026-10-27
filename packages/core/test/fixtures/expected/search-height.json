@@ -1,0 +1,33 @@
+{
+ "tool": "search",
+ "input": {
+  "network": "testnet",
+  "query": "8972405"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "kind": "block",
+  "result": {
+   "network": "testnet",
+   "height": "8972405",
+   "hash": "6E7629F5ECE0E90756BB534B17638DAD64A86D949E7E9793C5E69FDCC8A2F3D5",
+   "time": "2026-10-27T17:36:57.570281762Z",
+   "chain_id": "qorechain-diana",
+   "proposer_address": "55AD184F125A302AA77EAA84F514B06B6603CFB9",
+   "tx_count": 1,
+   "tx_hashes": [
+    "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152"
+   ],
+   "tx_hashes_truncated": false,
+   "explorer_url": "https://explore.qore.network/block/8972405"
+  },
+  "follow_up": {
+   "tool": "get_block",
+   "arguments": {
+    "network": "testnet",
+    "height": "8972405"
+   }
+  }
+ }
+}

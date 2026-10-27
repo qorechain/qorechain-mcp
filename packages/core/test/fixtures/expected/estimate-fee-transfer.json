@@ -1,0 +1,27 @@
+{
+ "tool": "estimate_fee",
+ "input": {
+  "network": "testnet",
+  "transfer": {
+   "from": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+   "to": "qor15erfwy90xguwulf43tuhhms2drwu7un6c977nw",
+   "amount": "1.5"
+  }
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "ok": true,
+  "refusal": null,
+  "gas_used": "166403",
+  "gas_limit": "171732",
+  "min_gas_price": "0.1",
+  "fee": {
+   "denom": "uqor",
+   "amount": "17174",
+   "display": "0.017174 QOR"
+  },
+  "exact_simulation": true,
+  "includes_pqc_layer": true
+ }
+}

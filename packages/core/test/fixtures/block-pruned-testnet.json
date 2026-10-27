@@ -1,0 +1,31 @@
+{
+ "scenario": "block-pruned-testnet",
+ "recorded_at": "2026-10-27T18:40:55.593Z",
+ "exchanges": [
+  {
+   "method": "GET",
+   "url": "https://rpc-testnet.qore.host/status",
+   "status": 200,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": -1,
+    "result": {
+     "node_info": {
+      "network": "qorechain-diana"
+     },
+     "sync_info": {
+      "latest_block_hash": "1E14EA7176F15DB16E03C2153F565256D38752ECFAE7A407ECBC15B926FE1024",
+      "latest_app_hash": "802E6311DF48E6ECEC0B8F18C39AD675F600D163088F8A289F7201F4792853B0",
+      "latest_block_height": "8975291",
+      "latest_block_time": "2026-10-27T18:40:52.814004454Z",
+      "earliest_block_hash": "FB749C28A87045FB553E428C699E393ABE1ED6DD44C23A75BE93F6D5665B43B2",
+      "earliest_app_hash": "8C967F3819A8C32DE04B23FC1FC1A2C636EBEC25B235C1090FD0FE3E91DDFC66",
+      "earliest_block_height": "8790799",
+      "earliest_block_time": "2026-10-25T09:21:32.207674642Z",
+      "catching_up": false
+     }
+    }
+   }
+  }
+ ]
+}

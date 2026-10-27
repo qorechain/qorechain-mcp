@@ -1,0 +1,30 @@
+{
+ "tool": "get_address_info",
+ "input": {
+  "network": "testnet",
+  "address": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "address": {
+   "bech32": "qor183zvmhdk4yq0526cthffncpaztay9yau0az606",
+   "hex": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+  },
+  "exists": false,
+  "account_type": "none",
+  "account_number": "",
+  "sequence": "",
+  "public_key_type": "none",
+  "balances": [],
+  "balances_truncated": false,
+  "staked": {
+   "amount": "0",
+   "display": "0 QOR",
+   "delegation_count": 0
+  },
+  "pq_key_registered": false,
+  "is_contract": false,
+  "explorer_url": "https://explore.qore.network/address/qor183zvmhdk4yq0526cthffncpaztay9yau0az606"
+ }
+}

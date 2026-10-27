@@ -1,0 +1,50 @@
+{
+ "tool": "get_staking_tiers",
+ "input": {
+  "network": "mainnet",
+  "holder": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08"
+ },
+ "ok": true,
+ "output": {
+  "network": "mainnet",
+  "params": {
+   "enabled": true,
+   "lock_tiers": [
+    {
+     "months": 3,
+     "bonus_bps": 150
+    },
+    {
+     "months": 6,
+     "bonus_bps": 300
+    },
+    {
+     "months": 12,
+     "bonus_bps": 500
+    }
+   ],
+   "light_node_bonus_bps": 200,
+   "validator_bonus_bps": 300,
+   "max_total_apy_bps": 2500,
+   "early_unlock_penalty_bps": 500,
+   "min_lock_amount": "10000000"
+  },
+  "pool": {
+   "balance": "1454670542",
+   "outstanding": "1454670542",
+   "surplus": "0",
+   "total_minted": "1454670542",
+   "total_paid": "0",
+   "total_forfeited": "0",
+   "total_penalty_burned": "0",
+   "last_base_apy_bps": "1558.086037238548074784",
+   "lock_count": "0"
+  },
+  "holder": {
+   "address": "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08",
+   "locks": [],
+   "claimable": "0",
+   "total_claimable": "0"
+  }
+ }
+}

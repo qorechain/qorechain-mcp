@@ -1,0 +1,69 @@
+{
+  "name": "@qorechain/mcp",
+  "version": "0.1.0",
+  "mcpName": "io.github.qorechain/qorechain-mcp",
+  "description": "MCP server that gives AI agents and developer tools read access to QoreChain: blocks, transactions, accounts, validators, hybrid ML-DSA-87 signature status, simulation and unsigned transfer preparation. stdio and Streamable HTTP.",
+  "license": "Apache-2.0",
+  "author": "QoreChain Association",
+  "homepage": "https://github.com/qorechain/qorechain-mcp/tree/main/packages/server#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qorechain/qorechain-mcp.git",
+    "directory": "packages/server"
+  },
+  "bugs": {
+    "url": "https://github.com/qorechain/qorechain-mcp/issues"
+  },
+  "keywords": [
+    "qorechain",
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "blockchain",
+    "cosmos-sdk",
+    "evm",
+    "ml-dsa",
+    "agents"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "qorechain-mcp": "./dist/bin.js"
+  },
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "@noble/hashes": "2.4.0",
+    "@qorechain/qoresign": "0.1.0",
+    "@scure/bip39": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@qorechain/mcp-core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

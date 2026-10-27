@@ -1,0 +1,49 @@
+{
+ "tool": "get_transaction",
+ "input": {
+  "network": "testnet",
+  "hash": "0xbe1fbd6830d7ddad8a13b26601e6227254c6f8dc7e7bd25ec7d332336e3e2a87"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "hash": "43509CB7551E7D5FD406DAAD300A15EC5FE46230C801EB2321D404F495D1FFBD",
+  "evm_hash": "0xbe1fbd6830d7ddad8a13b26601e6227254c6f8dc7e7bd25ec7d332336e3e2a87",
+  "height": "8965689",
+  "time": "2026-10-27T15:08:00Z",
+  "success": true,
+  "failure": null,
+  "gas_used": "150000",
+  "gas_wanted": "300000",
+  "fee": [
+   {
+    "denom": "aqor",
+    "amount": "60000000000300000"
+   }
+  ],
+  "memo": "",
+  "message_count": 1,
+  "messages": [
+   {
+    "type_url": "/cosmos.evm.vm.v1.MsgEthereumTx",
+    "fields": {
+     "from_address": "qor1npvwllfr9dqr8erajqqr6s0vxnk2ak55am9g2c",
+     "from_evm_address": "0x9858EfFD232B4033E47d90003D41EC34EcaEda94",
+     "evm_hash": "0xbe1fbd6830d7ddad8a13b26601e6227254c6f8dc7e7bd25ec7d332336e3e2a87"
+    }
+   }
+  ],
+  "signers": [
+   {
+    "public_key_type": "eth_secp256k1",
+    "address": "qor1npvwllfr9dqr8erajqqr6s0vxnk2ak55am9g2c"
+   }
+  ],
+  "security": {
+   "tier": "classical",
+   "description": "EVM-lane transaction: keccak-256 and secp256k1, no ML-DSA-87 layer.",
+   "pqc_layer_count": 0
+  },
+  "explorer_url": "https://explore.qore.network/tx/43509CB7551E7D5FD406DAAD300A15EC5FE46230C801EB2321D404F495D1FFBD"
+ }
+}

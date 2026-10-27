@@ -1,0 +1,60 @@
+{
+ "scenario": "address-hex-contract",
+ "recorded_at": "2026-10-27T18:40:56.926Z",
+ "exchanges": [
+  {
+   "method": "GET",
+   "url": "https://api-testnet.qore.host/cosmos/bank/v1beta1/balances/qor183zvmhdk4yq0526cthffncpaztay9yau0az606?pagination.limit=101",
+   "status": 200,
+   "response": {
+    "balances": [],
+    "pagination": {
+     "next_key": null,
+     "total": "0"
+    }
+   }
+  },
+  {
+   "method": "POST",
+   "url": "https://evm-testnet.qore.host",
+   "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getCode\",\"params\":[\"0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC\",\"latest\"]}",
+   "status": 200,
+   "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": "0x"
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api-testnet.qore.host/cosmos/staking/v1beta1/delegations/qor183zvmhdk4yq0526cthffncpaztay9yau0az606?pagination.limit=200",
+   "status": 200,
+   "response": {
+    "delegation_responses": [],
+    "pagination": {
+     "next_key": null,
+     "total": "0"
+    }
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api-testnet.qore.host/cosmos/auth/v1beta1/accounts/qor183zvmhdk4yq0526cthffncpaztay9yau0az606",
+   "status": 404,
+   "response": {
+    "code": 5,
+    "message": "account qor183zvmhdk4yq0526cthffncpaztay9yau0az606 not found",
+    "details": []
+   }
+  },
+  {
+   "method": "GET",
+   "url": "https://api-testnet.qore.host/qorechain/pqc/v1/account/qor183zvmhdk4yq0526cthffncpaztay9yau0az606",
+   "status": 200,
+   "response": {
+    "found": false,
+    "account": null
+   }
+  }
+ ]
+}
