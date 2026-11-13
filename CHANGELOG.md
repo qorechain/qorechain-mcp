@@ -2,6 +2,14 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
+## Unreleased
+
+- `get_transaction` (and `qore tx get`) reports `success: false` when a
+  linked-key execution (`MsgExecuteCosmos` / `MsgExecuteEVM`) inside a
+  successful transaction was refused, with the chain's reason in `failure` and
+  a new `execution_failures` list. From chain v3.2.8 such a refusal consumes
+  the nonce and shows only as an `abstractaccount_execution_failed` event.
+
 ## 0.1.0 (2026-10-27)
 
 First release of `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image `ghcr.io/qorechain/qorechain-mcp`.

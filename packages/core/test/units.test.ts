@@ -178,3 +178,32 @@ describe("upstream client", () => {
     expect(toPublicError(new Error("secret internals"))).toEqual({ code: "INTERNAL_ERROR", message: "The request could not be completed." });
   });
 });
+
+describe("authenticatorExecutionFailures", () => {
+  it("reads a refused linked-key execution from a code 0 transaction", async () => {
+    const { authenticatorExecutionFailures } = await import("../src/tools/transaction.js");
+    // As diana v3.2.8 reports a MsgExecuteCosmos over its per-tx limit.
+    const events = [
+      { type: "message", attributes: [{ key: "action", value: "/qorechain.abstractaccount.v1.MsgExecuteCosmos" }] },
+      {
+        type: "abstractaccount_execution_failed",
+        attributes: [
+          { key: "account", value: "qor1x6tlxxcte67vf2dc2xe2zq6hhzraka3wdxdzz2" },
+          { key: "lane", value: "cosmos" },
+          { key: "nonce", value: "2" },
+          { key: "reason", value: "per-tx limit 1000000uqor exceeded (attempted 5000000): spending limit exceeded" },
+          { key: "msg_index", value: "0" },
+        ],
+      },
+    ];
+    expect(authenticatorExecutionFailures(events)).toEqual([
+      {
+        msg_index: 0,
+        lane: "cosmos",
+        nonce: "2",
+        reason: "per-tx limit 1000000uqor exceeded (attempted 5000000): spending limit exceeded",
+      },
+    ]);
+    expect(authenticatorExecutionFailures(events.slice(0, 1))).toEqual([]);
+  });
+});

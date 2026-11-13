@@ -16,6 +16,7 @@
    "time": "2026-10-27T17:36:57Z",
    "success": true,
    "failure": null,
+   "execution_failures": [],
    "gas_used": "217007",
    "gas_wanted": "400000",
    "fee": [

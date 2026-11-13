@@ -17,6 +17,7 @@
    "code": 4,
    "message": "The network refused the transaction (codespace \"erc20\", code 4)."
   },
+  "execution_failures": [],
   "gas_used": "171163",
   "gas_wanted": "600000",
   "fee": [

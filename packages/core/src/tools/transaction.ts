@@ -18,6 +18,9 @@ export const transactionOutput = z.object({
   time: z.string(),
   success: z.boolean(),
   failure: z.object({ codespace: z.string(), code: z.number(), message: z.string() }).nullable(),
+  execution_failures: z.array(
+    z.object({ msg_index: z.number().nullable(), lane: z.string(), nonce: z.string(), reason: z.string() }),
+  ),
   gas_used: z.string(),
   gas_wanted: z.string(),
   fee: z.array(coin),
@@ -42,14 +45,29 @@ export async function readTransaction(ctx: ToolContext, network: "mainnet" | "te
   const hash = normalizeTxHash(hashInput);
   const tx = await fetchCommittedTx(ctx.upstream, net, hash, /^0x/i.test(hashInput.trim()));
   const tier = securityTier({ pqcLayerCount: tx.pqcLayers.length, messageTypeUrls: tx.messageTypeUrls });
+  const executionFailures = authenticatorExecutionFailures(tx.events);
+  const executionFailed = tx.code === 0 && executionFailures.length > 0;
   return {
     network: net.name,
     hash: tx.hash,
     evm_hash: tx.evmHash ?? null,
     height: tx.height,
     time: tx.time,
-    success: tx.code === 0,
-    failure: tx.code === 0 ? null : { codespace: tx.codespace, code: tx.code, message: describeRefusal(tx.codespace, tx.code) },
+    success: tx.code === 0 && !executionFailed,
+    failure:
+      tx.code !== 0
+        ? { codespace: tx.codespace, code: tx.code, message: describeRefusal(tx.codespace, tx.code) }
+        : executionFailed
+          ? {
+              codespace: "abstractaccount",
+              code: 0,
+              message:
+                "The transaction was included, but the linked-key execution in it was refused: " +
+                executionFailures.map((f) => f.reason).join("; ") +
+                ". Its nonce is consumed, so the same signature cannot be relayed again.",
+            }
+          : null,
+    execution_failures: executionFailures,
     gas_used: tx.gasUsed,
     gas_wanted: tx.gasWanted,
     fee: tx.fee,
@@ -65,12 +83,31 @@ export async function readTransaction(ctx: ToolContext, network: "mainnet" | "te
   };
 }
 
+/**
+ * Linked-key executions (MsgExecuteEVM / MsgExecuteCosmos) that the chain
+ * refused inside a transaction that itself succeeded (code 0). From chain
+ * v3.2.8 such a refusal consumes the nonce and is reported only by the
+ * abstractaccount_execution_failed event.
+ */
+export function authenticatorExecutionFailures(
+  events: { type: string; attributes: { key: string; value: string }[] }[],
+): { msg_index: number | null; lane: string; nonce: string; reason: string }[] {
+  return events
+    .filter((e) => e.type === "abstractaccount_execution_failed")
+    .map((e) => {
+      const a = (k: string) => e.attributes.find((x) => x.key === k)?.value ?? "";
+      const idx = a("msg_index");
+      return { msg_index: idx === "" ? null : Number(idx), lane: a("lane"), nonce: a("nonce"), reason: a("reason") };
+    });
+}
+
 export const getTransaction = defineTool({
   name: "get_transaction",
   title: "Transaction",
   description:
     "Read a committed QoreChain transaction (mainnet or testnet) by its native hash, or by its EVM hash (0x prefix). Returns " +
-    "status, fee, memo, gas, up to 50 messages with their main fields, the signers, and the signature tier: \"pqc\" (hybrid " +
+    "status (success is false when the transaction failed, and also when a linked-key execution inside it was refused, " +
+    "listed in execution_failures), fee, memo, gas, up to 50 messages with their main fields, the signers, and the signature tier: \"pqc\" (hybrid " +
     "secp256k1 + ML-DSA-87 (FIPS 204) signature), \"enrollment\" (registers an ML-DSA-87 key), \"shake\" (native lane without " +
     "the ML-DSA-87 layer) or \"classical\" (EVM lane). To check that the ML-DSA-87 layer verifies, use get_pq_status. Read-only.",
   inputShape: {
