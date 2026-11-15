@@ -208,14 +208,29 @@ async def read_transaction(ctx: Context, network: str | None, hash_input: str) -
     h = normalize_tx_hash(hash_input)
     tx = await fetch_committed_tx(ctx.upstream, net, h, bool(re.match(r"^0x", hash_input.strip(), re.I)))
     tier = security_tier(len(tx["pqc_layers"]), tx["message_type_urls"])
+    execution_failures = authenticator_execution_failures(tx["events"])
+    execution_failed = tx["code"] == 0 and len(execution_failures) > 0
+    if tx["code"] != 0:
+        failure: dict[str, Any] | None = {"codespace": tx["codespace"], "code": tx["code"], "message": describe_refusal(tx["codespace"], tx["code"])}
+    elif execution_failed:
+        failure = {
+            "codespace": "abstractaccount",
+            "code": 0,
+            "message": "The transaction was included, but the linked-key execution in it was refused: "
+            + "; ".join(f["reason"] for f in execution_failures)
+            + ". Its nonce is consumed, so the same signature cannot be relayed again.",
+        }
+    else:
+        failure = None
     return {
         "network": net.name,
         "hash": tx["hash"],
         "evm_hash": tx["evm_hash"],
         "height": tx["height"],
         "time": tx["time"],
-        "success": tx["code"] == 0,
-        "failure": None if tx["code"] == 0 else {"codespace": tx["codespace"], "code": tx["code"], "message": describe_refusal(tx["codespace"], tx["code"])},
+        "success": tx["code"] == 0 and not execution_failed,
+        "failure": failure,
+        "execution_failures": execution_failures,
         "gas_used": tx["gas_used"],
         "gas_wanted": tx["gas_wanted"],
         "fee": tx["fee"],
@@ -226,6 +241,24 @@ async def read_transaction(ctx: Context, network: str | None, hash_input: str) -
         "security": {"tier": tier, "description": TIER_DESCRIPTIONS[tier], "pqc_layer_count": len(tx["pqc_layers"])},
         "explorer_url": explorer_tx_url(net, tx["hash"]),
     }
+
+
+def authenticator_execution_failures(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Linked-key executions (MsgExecuteEVM / MsgExecuteCosmos) the chain refused
+    inside a transaction that itself succeeded (code 0). From chain v3.2.8 such a
+    refusal consumes the nonce and shows only as this event."""
+    out: list[dict[str, Any]] = []
+    for e in events:
+        if e.get("type") != "abstractaccount_execution_failed":
+            continue
+        attrs = e.get("attributes") or []
+
+        def a(k: str) -> str:
+            return next((x.get("value") or "" for x in attrs if x.get("key") == k), "")
+
+        idx = a("msg_index")
+        out.append({"msg_index": int(idx) if idx.isdigit() else None, "lane": a("lane"), "nonce": a("nonce"), "reason": a("reason")})
+    return out
 
 
 @tool("get_transaction")

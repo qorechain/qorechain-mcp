@@ -2,7 +2,9 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
-## Unreleased
+## 0.1.1 (2026-11-16)
+
+`@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image.
 
 - `get_transaction` (and `qore tx get`) reports `success: false` when a
   linked-key execution (`MsgExecuteCosmos` / `MsgExecuteEVM`) inside a

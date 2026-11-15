@@ -1,6 +1,6 @@
 {
   "name": "@qorechain/mcp-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Internal building block of @qorechain/mcp and @qorechain/qore-cli: the QoreChain read tools as pure functions with typed input and output. Bundled into both packages, not published.",
   "license": "Apache-2.0",

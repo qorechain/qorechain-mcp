@@ -1,6 +1,6 @@
 {
   "name": "@qorechain/qore-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command line reads for QoreChain with stable JSON output: transactions, hybrid ML-DSA-87 signature status, accounts, blocks, validators, staking tiers, simulation and unsigned transfers.",
   "license": "Apache-2.0",
   "author": "QoreChain Association",
