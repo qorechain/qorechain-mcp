@@ -251,13 +251,9 @@ def authenticator_execution_failures(events: list[dict[str, Any]]) -> list[dict[
     for e in events:
         if e.get("type") != "abstractaccount_execution_failed":
             continue
-        attrs = e.get("attributes") or []
-
-        def a(k: str) -> str:
-            return next((x.get("value") or "" for x in attrs if x.get("key") == k), "")
-
-        idx = a("msg_index")
-        out.append({"msg_index": int(idx) if idx.isdigit() else None, "lane": a("lane"), "nonce": a("nonce"), "reason": a("reason")})
+        attrs = {x.get("key"): x.get("value") or "" for x in reversed(e.get("attributes") or [])}
+        idx = attrs.get("msg_index", "")
+        out.append({"msg_index": int(idx) if idx.isdigit() else None, "lane": attrs.get("lane", ""), "nonce": attrs.get("nonce", ""), "reason": attrs.get("reason", "")})
     return out
 
 
