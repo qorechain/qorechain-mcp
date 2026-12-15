@@ -34,6 +34,91 @@ describe("secret guard", () => {
     expect(() => refuseSecrets({ transfer: { memo: MNEMONIC } })).toThrow(/recovery phrase/);
   });
 
+  describe("input the guard must also catch", () => {
+    const FROM = "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08";
+    const transfer = (memo: string) => ({ from: FROM, to: FROM, amount: "1", memo });
+    const refused = async (input: unknown) =>
+      expect(await runWith(async () => { throw new Error("no request expected"); }, "prepare_transfer", input)).toMatchObject({
+        ok: false,
+        error: { code: "INVALID_INPUT", message: expect.stringContaining("recovery phrase or a private key") },
+      });
+
+    it("an uppercase 0X hex private key", async () => {
+      expect(looksLikePrivateKeyHex(`0X${HEX_KEY}`)).toBe(true);
+      expect(looksLikePrivateKeyHex(`0X${HEX_KEY.toUpperCase()}`)).toBe(true);
+      await refused(transfer(`0X${HEX_KEY}`));
+      await refused({ from: `0X${HEX_KEY}`, to: FROM, amount: "1" });
+    });
+
+    it("a private key inside a sentence", async () => {
+      const s = `here is my key 0x${HEX_KEY} please keep it safe`;
+      expect(looksLikePrivateKeyHex(s)).toBe(true);
+      expect(looksLikePrivateKeyHex(`key:${HEX_KEY},thanks`)).toBe(true);
+      await refused(transfer(s));
+    });
+
+    it("a private key followed by a trailing dot", async () => {
+      expect(looksLikePrivateKeyHex(`${HEX_KEY}.`)).toBe(true);
+      expect(looksLikePrivateKeyHex(`(0x${HEX_KEY}).`)).toBe(true);
+      await refused(transfer(`${HEX_KEY}.`));
+      await refused({ from: FROM, to: `0x${HEX_KEY}.`, amount: "1" });
+    });
+
+    it("a recovery phrase with filler words between the BIP-39 words", async () => {
+      const words = MNEMONIC.split(" ");
+      const oneFiller = [...words.slice(0, 6), "um", ...words.slice(6)].join(" ");
+      const twoFillers = words.map((w) => `${w} zz yy`).join(" ");
+      const heavyFiller = words.map((w) => `${w} zz yy xx qq`).join(" ");
+      expect(looksLikeMnemonic(oneFiller)).toBe(true);
+      expect(looksLikeMnemonic(twoFillers)).toBe(true);
+      // Valid checksum: still found with four filler words between each pair.
+      expect(looksLikeMnemonic(heavyFiller)).toBe(true);
+      await refused(transfer(oneFiller));
+      await refused({ from: twoFillers, to: FROM, amount: "1" });
+    });
+
+    it("a memo with a long hex or base64 run, or mostly wordlist words", async () => {
+      await refused(transfer(`backup ${HEX_KEY}${HEX_KEY}`));
+      await refused(transfer("seed Tq3v9Xk2LmPz8Rw4Yh6Jb1Nc5Fd7Gs0Ae2Ui4Oo6Kk8M="));
+      // 12 wordlist words, three at a time between longer gaps: no phrase run, but over half the memo.
+      const dense = "abandon ability able zz yy xx about above absent zz yy xx absorb abstract absurd zz yy xx abuse access accident";
+      expect(looksLikeMnemonic(dense)).toBe(false);
+      await refused(transfer(dense));
+    });
+
+    it("ordinary memos still pass", () => {
+      for (const memo of [
+        "",
+        "rent december",
+        "Payment for invoice 4471: logo design, two rounds of revisions and the final file export",
+        "Refund for the order you placed last week because the item arrived damaged and the box was open when it came to the door",
+        "Thanks for dinner last night, here is my half of the bill plus the taxi ride home",
+        "104857392",
+        "to qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08 for the testnet fest",
+        "bridge to 0x9858effd232b4033e47d90003d41ec34ecaeda94 please",
+        "validator qorvaloper1qqqsyqcyq5rqwzqfpg9scrgwpugpzysnxm8vjs tip",
+        "order #A12-B34 see https://explore.qore.network/tx/123",
+      ]) {
+        expect(() => refuseSecrets({ from: FROM, to: FROM, amount: "1", memo })).not.toThrow();
+      }
+    });
+
+    it("addresses, hashes and bytes32 values still pass", () => {
+      expect(() => refuseSecrets({ address: FROM })).not.toThrow();
+      expect(() => refuseSecrets({ address: "0x9858effd232b4033e47d90003d41ec34ecaeda94" })).not.toThrow();
+      expect(() => refuseSecrets({ address: "0X9858EFFD232B4033E47D90003D41EC34ECAEDA94" })).not.toThrow();
+      expect(() => refuseSecrets({ hash: `0x${HEX_KEY}` }, ["hash"])).not.toThrow();
+      expect(() => refuseSecrets({ hash: `0X${HEX_KEY.toUpperCase()}` }, ["hash"])).not.toThrow();
+      expect(() => refuseSecrets({ query: HEX_KEY.toUpperCase() }, ["query"])).not.toThrow();
+      expect(() => refuseSecrets({ args: [`0x${HEX_KEY}`, "1", FROM] }, ["args"])).not.toThrow();
+      // A hash field still refuses a key wrapped in a sentence.
+      expect(() => refuseSecrets({ hash: `my key ${HEX_KEY}` }, ["hash"])).toThrow(ToolError);
+      // Calldata and encoded transactions: long hex and base64 runs are expected there.
+      expect(() => refuseSecrets({ data: `0xa9059cbb${"0".repeat(24)}9858effd232b4033e47d90003d41ec34ecaeda94${HEX_KEY}` })).not.toThrow();
+      expect(() => refuseSecrets({ tx_base64: "CgIKABICCgA=" })).not.toThrow();
+    });
+  });
+
   for (const [tool, input] of [
     ["get_address_info", { address: MNEMONIC }],
     ["get_address_info", { address: HEX_KEY }],

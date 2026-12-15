@@ -2,6 +2,12 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
+## 0.1.2 (2026-12-15)
+
+`@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image.
+
+- The input guard that refuses recovery phrases and private keys now also finds a 32-byte hex key with an uppercase `0X`, inside a sentence or next to punctuation, and a recovery phrase with other words mixed in between its words (or any 12 to 24 wordlist words that carry a valid phrase checksum). A `memo` is also refused when it holds a long hex or base64 run or is mostly wordlist words. Ordinary memos, addresses and transaction hashes are unchanged.
+
 ## 0.1.1 (2026-11-16)
 
 `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image.

@@ -7,7 +7,7 @@
 
 ```bash
 npx -y @qorechain/mcp serve --port 8787
-# qorechain-mcp 0.1.1 listening on http://127.0.0.1:8787/mcp (auth: none, rate limit: 60)
+# qorechain-mcp 0.1.2 listening on http://127.0.0.1:8787/mcp (auth: none, rate limit: 60)
 ```
 
 | Option | Default | Meaning |
@@ -67,9 +67,9 @@ One JSON line per request on stderr: time, JSON-RPC method, tool name, status (H
 ## Container
 
 ```bash
-docker run --rm -p 8787:8787 ghcr.io/qorechain/qorechain-mcp:0.1.1
+docker run --rm -p 8787:8787 ghcr.io/qorechain/qorechain-mcp:0.1.2
 docker run --rm -p 8787:8787 -v "$PWD/api-keys.txt:/keys.txt:ro" \
-  ghcr.io/qorechain/qorechain-mcp:0.1.1 serve --host 0.0.0.0 --api-keys-file /keys.txt
+  ghcr.io/qorechain/qorechain-mcp:0.1.2 serve --host 0.0.0.0 --api-keys-file /keys.txt
 ```
 
 The image ([Dockerfile](../Dockerfile)) runs as a non-root user, listens on 0.0.0.0:8787 inside the container and has a health check on `/healthz`. Images are published from release tags only.

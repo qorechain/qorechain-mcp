@@ -1,6 +1,6 @@
 {
   "name": "@qorechain/mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpName": "io.github.qorechain/qorechain-mcp",
   "description": "MCP server that gives AI agents and developer tools read access to QoreChain: blocks, transactions, accounts, validators, hybrid ML-DSA-87 signature status, simulation and unsigned transfer preparation. stdio and Streamable HTTP.",
   "license": "Apache-2.0",

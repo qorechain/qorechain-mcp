@@ -11,8 +11,9 @@ from helpers import MODEL_ID, PROVIDER_PATTERN, PROVIDER_TERM, run_with
 from qorechain_mcp.abi import decode_result, encode_call
 from qorechain_mcp.chain import fee_for
 from qorechain_mcp.classify import security_tier
+from qorechain_mcp.errors import ToolError
 from qorechain_mcp.fmt import parse_amount, to_display_amount
-from qorechain_mcp.guard import looks_like_mnemonic, looks_like_private_key_hex
+from qorechain_mcp.guard import looks_like_mnemonic, looks_like_private_key_hex, refuse_secrets
 from qorechain_mcp.hashing import keccak256, ripemd160
 from qorechain_mcp.keys import address_from_public_key, parse_address
 from qorechain_mcp.tools import TOOL_SPECS
@@ -78,6 +79,84 @@ def test_secret_detection() -> None:
     assert looks_like_mnemonic(MNEMONIC)
     assert not looks_like_mnemonic("send one qor to my friend please")
     assert looks_like_private_key_hex("0x" + HEX_KEY)
+
+
+def _transfer(memo: str) -> dict:
+    return {"from": FAUCET, "to": FAUCET, "amount": "1", "memo": memo}
+
+
+_WORDS = MNEMONIC.split(" ")
+_DENSE = "abandon ability able zz yy xx about above absent zz yy xx absorb abstract absurd zz yy xx abuse access accident"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "args",
+    [
+        # an uppercase 0X hex private key
+        _transfer("0X" + HEX_KEY),
+        {"from": "0X" + HEX_KEY.upper(), "to": FAUCET, "amount": "1"},
+        # a private key inside a sentence
+        _transfer(f"here is my key 0x{HEX_KEY} please keep it safe"),
+        _transfer(f"key:{HEX_KEY},thanks"),
+        # a private key followed by a trailing dot
+        _transfer(HEX_KEY + "."),
+        {"from": FAUCET, "to": f"0x{HEX_KEY}.", "amount": "1"},
+        # a recovery phrase with filler words between the BIP-39 words
+        _transfer(" ".join([*_WORDS[:6], "um", *_WORDS[6:]])),
+        {"from": " ".join(f"{w} zz yy" for w in _WORDS), "to": FAUCET, "amount": "1"},
+        _transfer(" ".join(f"{w} zz yy xx qq" for w in _WORDS)),
+        # memo rule: long hex or base64 runs, or mostly wordlist words
+        _transfer(f"backup {HEX_KEY}{HEX_KEY}"),
+        _transfer("seed Tq3v9Xk2LmPz8Rw4Yh6Jb1Nc5Fd7Gs0Ae2Ui4Oo6Kk8M="),
+        _transfer(_DENSE),
+    ],
+)
+async def test_secret_shapes_refused(args: dict) -> None:
+    r = await run_with(no_fetch(), "prepare_transfer", args)
+    assert r["ok"] is False and r["error"]["code"] == "INVALID_INPUT"
+    assert "recovery phrase or a private key" in r["error"]["message"]
+
+
+def test_secret_shape_detectors() -> None:
+    assert looks_like_private_key_hex("0X" + HEX_KEY)
+    assert looks_like_private_key_hex(f"(0x{HEX_KEY}).")
+    assert not looks_like_private_key_hex("0x9858effd232b4033e47d90003d41ec34ecaeda94")
+    assert looks_like_mnemonic(" ".join(f"{w} zz yy xx qq" for w in _WORDS))
+    assert not looks_like_mnemonic(_DENSE)
+
+
+@pytest.mark.parametrize(
+    "memo",
+    [
+        "",
+        "rent december",
+        "Payment for invoice 4471: logo design, two rounds of revisions and the final file export",
+        "Refund for the order you placed last week because the item arrived damaged and the box was open when it came to the door",
+        "Thanks for dinner last night, here is my half of the bill plus the taxi ride home",
+        "104857392",
+        "to qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08 for the testnet fest",
+        "bridge to 0x9858effd232b4033e47d90003d41ec34ecaeda94 please",
+        "validator qorvaloper1qqqsyqcyq5rqwzqfpg9scrgwpugpzysnxm8vjs tip",
+        "order #A12-B34 see https://explore.qore.network/tx/123",
+    ],
+)
+def test_ordinary_memos_pass(memo: str) -> None:
+    refuse_secrets(_transfer(memo))
+
+
+def test_addresses_hashes_and_bytes32_pass() -> None:
+    refuse_secrets({"address": FAUCET})
+    refuse_secrets({"address": "0x9858effd232b4033e47d90003d41ec34ecaeda94"})
+    refuse_secrets({"address": "0X9858EFFD232B4033E47D90003D41EC34ECAEDA94"})
+    refuse_secrets({"hash": "0x" + HEX_KEY}, ("hash",))
+    refuse_secrets({"hash": "0X" + HEX_KEY.upper()}, ("hash",))
+    refuse_secrets({"query": HEX_KEY.upper()}, ("query",))
+    refuse_secrets({"args": ["0x" + HEX_KEY, "1", FAUCET]}, ("args",))
+    refuse_secrets({"data": "0xa9059cbb" + "0" * 24 + "9858effd232b4033e47d90003d41ec34ecaeda94" + HEX_KEY})
+    refuse_secrets({"tx_base64": "CgIKABICCgA="})
+    with pytest.raises(ToolError):
+        refuse_secrets({"hash": f"my key {HEX_KEY}"}, ("hash",))
 
 
 @pytest.mark.anyio

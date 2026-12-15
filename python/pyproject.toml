@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "qorechain-mcp"
-version = "0.1.1"
+version = "0.1.2"
 description = "MCP server with read access to QoreChain: blocks, transactions, accounts, validators, hybrid ML-DSA-87 signature status, simulation and unsigned transfers."
 readme = "README.md"
 license = "Apache-2.0"
