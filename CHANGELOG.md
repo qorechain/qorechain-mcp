@@ -2,7 +2,7 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
-## 0.1.2 (2026-12-15)
+## 0.1.2 (2026-12-17)
 
 `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image.
 
