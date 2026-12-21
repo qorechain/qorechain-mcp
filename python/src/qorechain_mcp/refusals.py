@@ -25,9 +25,21 @@ _SDK = {
     30: "The transaction timeout height has passed.",
 }
 
-_PQC = {21: "The ML-DSA-87 layer did not verify: wrong key, wrong sign-bytes version, or the body changed after signing."}
+_PQC = {
+    8: "Classical-only transactions are not accepted from an account without an ML-DSA-87 key: register a hybrid key first (the registration itself is accepted with a classical signature).",
+    20: "A hybrid signature is required: this account has a registered ML-DSA-87 key, so every transaction must carry the ML-DSA-87 layer next to the secp256k1 signature.",
+    21: "The ML-DSA-87 layer did not verify: wrong key, wrong sign-bytes version, or the body changed after signing.",
+    231: (
+        "Proof of possession missing or invalid: registering an ML-DSA-87 key needs a proof signed with that key "
+        "(refused before a block, no fee). Proving a key that is already proven also fails with this code, inside a block, "
+        "so the fee is charged: check possession_proven first."
+    ),
+}
 
 _PHRASES = [
+    (re.compile(r"classical fallback not allowed", re.I), ("pqc", 8)),
+    (re.compile(r"hybrid PQC signature required", re.I), ("pqc", 20)),
+    (re.compile(r"proof of possession", re.I), ("pqc", 231)),
     (re.compile(r"insufficient funds", re.I), ("sdk", 5)),
     (re.compile(r"out of gas", re.I), ("sdk", 11)),
     (re.compile(r"account sequence mismatch", re.I), ("sdk", 3)),

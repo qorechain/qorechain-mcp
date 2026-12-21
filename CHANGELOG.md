@@ -2,6 +2,12 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
+## Unreleased
+
+`@qorechain/mcp`, `@qorechain/qore-cli` and the Python package `qorechain-mcp`.
+
+- Refusal texts for chain v3.3.0: `pqc` code 8 (classical-only transaction from an account without an ML-DSA-87 key), 20 (hybrid signature required) and 231 (proof of possession missing or invalid; proving a key that is already proven also fails with 231, inside a block, so the fee is charged). Logs that carry only the chain's wording are recognised too.
+
 ## 0.1.2 (2026-12-17)
 
 `@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image.

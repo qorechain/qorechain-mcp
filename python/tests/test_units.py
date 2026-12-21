@@ -16,6 +16,7 @@ from qorechain_mcp.fmt import parse_amount, to_display_amount
 from qorechain_mcp.guard import looks_like_mnemonic, looks_like_private_key_hex, refuse_secrets
 from qorechain_mcp.hashing import keccak256, ripemd160
 from qorechain_mcp.keys import address_from_public_key, parse_address
+from qorechain_mcp.refusals import classify_refusal
 from qorechain_mcp.tools import TOOL_SPECS
 
 MNEMONIC = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
@@ -236,3 +237,15 @@ async def test_unavailable_tools() -> None:
 async def test_hybrid_layer_verifies() -> None:
     r = await run_with(replay_fetch(load_fixture("pq-tx-hybrid")), "get_pq_status", {"network": "testnet", "target": "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152"})
     assert r["output"]["transaction_status"]["verification"] == {"checked": True, "verified": True, "sign_bytes_version": "v2", "reason": None}
+
+
+def test_pqc_refusal_texts() -> None:
+    r = classify_refusal("codespace: pqc code: 231: proof required")
+    assert (r["codespace"], r["code"]) == ("pqc", 231)
+    assert "Proof of possession" in r["message"] and "fee is charged" in r["message"]
+    assert "hybrid signature is required" in classify_refusal("codespace pqc code 20")["message"]
+    assert "without an ML-DSA-87 key" in classify_refusal("codespace pqc code 8")["message"]
+    assert classify_refusal("classical fallback not allowed", 8)["code"] == 8
+    assert classify_refusal("hybrid PQC signature required", 20)["code"] == 20
+    r = classify_refusal("PQC proof of possession does not verify", 231)
+    assert (r["codespace"], r["code"]) == ("pqc", 231)

@@ -220,6 +220,20 @@ describe("refusals", () => {
     expect(classifyRefusal("spendable balance 0uqor is smaller than 1uqor: insufficient funds", 2)).toMatchObject({ codespace: "sdk", code: 5 });
     expect(classifyRefusal("something else", 2)).toMatchObject({ codespace: "", code: 2, message: expect.stringContaining("refused") });
   });
+
+  it("explains the hybrid-signature and proof-of-possession refusals", () => {
+    expect(classifyRefusal("codespace: pqc code: 231: proof required")).toMatchObject({
+      codespace: "pqc",
+      code: 231,
+      message: expect.stringContaining("Proof of possession"),
+    });
+    expect(classifyRefusal("codespace pqc code 231").message).toContain("fee is charged");
+    expect(classifyRefusal("codespace pqc code 20").message).toContain("hybrid signature is required");
+    expect(classifyRefusal("codespace pqc code 8").message).toContain("without an ML-DSA-87 key");
+    expect(classifyRefusal("classical fallback not allowed", 8)).toMatchObject({ codespace: "pqc", code: 8 });
+    expect(classifyRefusal("hybrid PQC signature required", 20)).toMatchObject({ codespace: "pqc", code: 20 });
+    expect(classifyRefusal("PQC proof of possession does not verify", 231)).toMatchObject({ codespace: "pqc", code: 231 });
+  });
 });
 
 describe("upstream client", () => {

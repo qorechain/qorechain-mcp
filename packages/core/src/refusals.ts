@@ -24,7 +24,11 @@ const SDK: Record<number, string> = {
 };
 
 const PQC: Record<number, string> = {
+  8: "Classical-only transactions are not accepted from an account without an ML-DSA-87 key: register a hybrid key first (the registration itself is accepted with a classical signature).",
+  20: "A hybrid signature is required: this account has a registered ML-DSA-87 key, so every transaction must carry the ML-DSA-87 layer next to the secp256k1 signature.",
   21: "The ML-DSA-87 layer did not verify: wrong key, wrong sign-bytes version, or the body changed after signing.",
+  231:
+    "Proof of possession missing or invalid: registering an ML-DSA-87 key needs a proof signed with that key (refused before a block, no fee). Proving a key that is already proven also fails with this code, inside a block, so the fee is charged: check possession_proven first.",
 };
 
 export function describeRefusal(codespace: string, code: number): string {
@@ -41,6 +45,9 @@ export function parseRefusalCodes(log: string, fallbackCode = 0): { codespace: s
 
 // Phrases the chain uses in refusal logs, for logs that carry no codespace.
 const PHRASES: [RegExp, { codespace: string; code: number }][] = [
+  [/classical fallback not allowed/i, { codespace: "pqc", code: 8 }],
+  [/hybrid PQC signature required/i, { codespace: "pqc", code: 20 }],
+  [/proof of possession/i, { codespace: "pqc", code: 231 }],
   [/insufficient funds/i, { codespace: "sdk", code: 5 }],
   [/out of gas/i, { codespace: "sdk", code: 11 }],
   [/account sequence mismatch/i, { codespace: "sdk", code: 3 }],
