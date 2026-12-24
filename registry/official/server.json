@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/qorechain/qorechain-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@qorechain/mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" }
     },
@@ -22,13 +22,13 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "qorechain-mcp",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "runtimeHint": "uvx",
       "transport": { "type": "stdio" }
     },
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/qorechain/qorechain-mcp:0.1.2",
+      "identifier": "ghcr.io/qorechain/qorechain-mcp:0.1.3",
       "transport": { "type": "streamable-http", "url": "http://localhost:8787/mcp" }
     }
   ]

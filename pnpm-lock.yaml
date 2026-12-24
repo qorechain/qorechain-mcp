@@ -48,8 +48,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       '@qorechain/qoresign':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.3.2
+        version: 0.3.2
       '@scure/bip39':
         specifier: 2.4.0
         version: 2.4.0
@@ -67,8 +67,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       '@qorechain/qoresign':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.3.2
+        version: 0.3.2
       '@scure/bip39':
         specifier: 2.4.0
         version: 2.4.0
@@ -85,8 +85,8 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
       '@qorechain/qoresign':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.3.2
+        version: 0.3.2
       '@scure/bip39':
         specifier: 2.4.0
         version: 2.4.0
@@ -610,12 +610,12 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@qorechain/pqc@0.2.3':
-    resolution: {integrity: sha512-YLzcfwkeq9mCyTcFf/BQFB7dsNIkyFcUluByp1zrJ7SRAkPj8cwPmv7jtw5Xeh7K80FgwzlvtBeZb/dzzknWZA==}
+  '@qorechain/pqc@0.2.6':
+    resolution: {integrity: sha512-XsnIshxxHNml6o7S4Trff6yD3ScZka7LX5CEf8NaD4K91sUsq6a+DcZzIi0HrI/YIFsR3Q3FWCgcqsQ+5Z4DIQ==}
     engines: {node: '>=18'}
 
-  '@qorechain/qoresign@0.1.0':
-    resolution: {integrity: sha512-PF4x20G3l1+Qym762WOuoGv/0jN+BMeqIPWwZIGlxF0OMulOIVX2s7yzBaTjrAJUilqUwJKUNtDvLnPEPJFD8g==}
+  '@qorechain/qoresign@0.3.2':
+    resolution: {integrity: sha512-hEeLc/V/4Mp8ckTmh01fP9m/l7L9gf4hkKXrOQRSS4F+K4mSQcETgzt96h9E48oV8iMzBaw4eLLFQLAPawD3sQ==}
     engines: {node: '>=20'}
 
   '@rollup/rollup-android-arm-eabi@4.65.1':
@@ -2575,16 +2575,17 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@qorechain/pqc@0.2.3':
+  '@qorechain/pqc@0.2.6':
     dependencies:
       '@noble/hashes': 2.4.0
       '@noble/post-quantum': 0.7.1
 
-  '@qorechain/qoresign@0.1.0':
+  '@qorechain/qoresign@0.3.2':
     dependencies:
       '@noble/curves': 2.4.0
       '@noble/hashes': 2.4.0
-      '@qorechain/pqc': 0.2.3
+      '@noble/post-quantum': 0.7.1
+      '@qorechain/pqc': 0.2.6
       '@scure/base': 2.4.0
       '@scure/bip32': 2.4.0
       '@scure/bip39': 2.4.0

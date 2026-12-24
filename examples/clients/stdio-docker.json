@@ -2,7 +2,7 @@
   "mcpServers": {
     "qorechain": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "ghcr.io/qorechain/qorechain-mcp:0.1.2", "stdio"]
+      "args": ["run", "-i", "--rm", "ghcr.io/qorechain/qorechain-mcp:0.1.3", "stdio"]
     }
   }
 }

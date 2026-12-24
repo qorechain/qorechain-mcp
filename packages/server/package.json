@@ -1,6 +1,6 @@
 {
   "name": "@qorechain/mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "mcpName": "io.github.qorechain/qorechain-mcp",
   "description": "MCP server that gives AI agents and developer tools read access to QoreChain: blocks, transactions, accounts, validators, hybrid ML-DSA-87 signature status, simulation and unsigned transfer preparation. stdio and Streamable HTTP.",
   "license": "Apache-2.0",
@@ -56,7 +56,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
     "@noble/hashes": "2.4.0",
-    "@qorechain/qoresign": "0.1.0",
+    "@qorechain/qoresign": "0.3.2",
     "@scure/bip39": "2.4.0",
     "zod": "4.6.7"
   },

@@ -2,11 +2,12 @@
 
 All notable changes to the packages in this repository. Each package is versioned independently with changesets.
 
-## Unreleased
+## 0.1.3 (2026-12-24)
 
-`@qorechain/mcp`, `@qorechain/qore-cli` and the Python package `qorechain-mcp`.
+`@qorechain/mcp`, `@qorechain/qore-cli`, the Python package `qorechain-mcp` and the container image.
 
 - Refusal texts for chain v3.3.0: `pqc` code 8 (classical-only transaction from an account without an ML-DSA-87 key), 20 (hybrid signature required) and 231 (proof of possession missing or invalid; proving a key that is already proven also fails with 231, inside a block, so the fee is charged). Logs that carry only the chain's wording are recognised too.
+- The TypeScript packages use QoreSign 0.3.2 (was 0.1.0). `get_pq_status` checks an ML-DSA-87 layer with the same key rules as the network, and a simulation answer with no gas figure is reported as `UPSTREAM_UNAVAILABLE` instead of showing zero gas.
 
 ## 0.1.2 (2026-12-17)
 

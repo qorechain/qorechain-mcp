@@ -22,7 +22,7 @@ RUN pnpm --filter @qorechain/mcp build \
  && rm -rf /out/src /out/test /out/tsconfig*.json /out/tsup.config.ts /out/vitest.config.ts
 
 FROM ${NODE_IMAGE}
-ARG VERSION=0.1.2
+ARG VERSION=0.1.3
 LABEL org.opencontainers.image.title="qorechain-mcp" \
       org.opencontainers.image.description="MCP server with read access to QoreChain" \
       org.opencontainers.image.source="https://github.com/qorechain/qorechain-mcp" \

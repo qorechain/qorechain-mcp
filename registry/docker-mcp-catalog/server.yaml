@@ -1,7 +1,7 @@
 # Draft for a pull request to github.com/docker/mcp-registry (servers/qorechain/server.yaml).
 # Regenerate with `task create` from that repository; fill source.commit with the release commit.
 name: qorechain
-image: ghcr.io/qorechain/qorechain-mcp:0.1.2
+image: ghcr.io/qorechain/qorechain-mcp:0.1.3
 type: server
 meta:
   category: blockchain
