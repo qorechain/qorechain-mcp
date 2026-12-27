@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { run, type Io } from "../src/cli.js";
+import { REVERTED_EVM_TX } from "../../core/test/helpers/scenarios.js";
 import { loadFixture, replayFetch } from "../../core/test/helpers/fixtures.js";
 
 const HYBRID_TX = "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152";
@@ -34,6 +35,16 @@ describe("qore", () => {
     const t = io("tx-hybrid");
     expect(await run(["tx", "get", HYBRID_TX, "--json"], t)).toBe(0);
     expect(JSON.parse(t.stdout)).toEqual(golden("tx-hybrid").output);
+  });
+
+  it("reports an EVM failure without treating the lookup as a CLI error", async () => {
+    const tx = io("tx-evm-reverted");
+    expect(await run(["tx", "get", REVERTED_EVM_TX, "--json"], tx)).toBe(0);
+    expect(JSON.parse(tx.stdout)).toMatchObject({ success: false, failure: { codespace: "evm", code: 0 } });
+
+    const search = io("tx-evm-reverted");
+    expect(await run(["search", REVERTED_EVM_TX], search)).toBe(0);
+    expect(search.stdout).toContain("success: false");
   });
 
   it("prints human output by default", async () => {

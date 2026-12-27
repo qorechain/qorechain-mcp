@@ -46,27 +46,32 @@ export async function readTransaction(ctx: ToolContext, network: "mainnet" | "te
   const tx = await fetchCommittedTx(ctx.upstream, net, hash, /^0x/i.test(hashInput.trim()));
   const tier = securityTier({ pqcLayerCount: tx.pqcLayers.length, messageTypeUrls: tx.messageTypeUrls });
   const executionFailures = authenticatorExecutionFailures(tx.events);
-  const executionFailed = tx.code === 0 && executionFailures.length > 0;
+  let failure: TransactionOutput["failure"] = null;
+  if (tx.code !== 0) {
+    failure = { codespace: tx.codespace, code: tx.code, message: describeRefusal(tx.codespace, tx.code) };
+  } else if (executionFailures.length > 0) {
+    failure = {
+      codespace: "abstractaccount",
+      code: 0,
+      message:
+        "The transaction was included, but the linked-key execution in it was refused: " +
+        executionFailures.map((f) => f.reason).join("; ") +
+        ". Its nonce is consumed, so the same signature cannot be relayed again.",
+    };
+  } else if (tx.events.some((e) =>
+    e.type === "ethereum_tx" && e.attributes.some((a) => a.key === "ethereumTxFailed" && a.value.trim() !== ""),
+  )) {
+    // The failure may follow a hash-only event. Do not relay arbitrary VM error text.
+    failure = { codespace: "evm", code: 0, message: "The transaction was included, but EVM execution failed." };
+  }
   return {
     network: net.name,
     hash: tx.hash,
     evm_hash: tx.evmHash ?? null,
     height: tx.height,
     time: tx.time,
-    success: tx.code === 0 && !executionFailed,
-    failure:
-      tx.code !== 0
-        ? { codespace: tx.codespace, code: tx.code, message: describeRefusal(tx.codespace, tx.code) }
-        : executionFailed
-          ? {
-              codespace: "abstractaccount",
-              code: 0,
-              message:
-                "The transaction was included, but the linked-key execution in it was refused: " +
-                executionFailures.map((f) => f.reason).join("; ") +
-                ". Its nonce is consumed, so the same signature cannot be relayed again.",
-            }
-          : null,
+    success: failure === null,
+    failure,
     execution_failures: executionFailures,
     gas_used: tx.gasUsed,
     gas_wanted: tx.gasWanted,
@@ -106,8 +111,8 @@ export const getTransaction = defineTool({
   title: "Transaction",
   description:
     "Read a committed QoreChain transaction (mainnet or testnet) by its native hash, or by its EVM hash (0x prefix). Returns " +
-    "status (success is false when the transaction failed, and also when a linked-key execution inside it was refused, " +
-    "listed in execution_failures), fee, memo, gas, up to 50 messages with their main fields, the signers, and the signature tier: \"pqc\" (hybrid " +
+    "status (success is false for a failed transaction, a failed EVM call, or a refused linked-key execution). Only linked-key refusals are " +
+    "listed in execution_failures. Also returns fee, memo, gas, up to 50 messages with their main fields, the signers, and the signature tier: \"pqc\" (hybrid " +
     "secp256k1 + ML-DSA-87 (FIPS 204) signature), \"enrollment\" (registers an ML-DSA-87 key), \"shake\" (native lane without " +
     "the ML-DSA-87 layer) or \"classical\" (EVM lane). To check that the ML-DSA-87 layer verifies, use get_pq_status. Read-only.",
   inputShape: {
