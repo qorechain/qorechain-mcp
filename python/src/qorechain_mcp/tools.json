@@ -315,7 +315,7 @@
     {
       "name": "get_transaction",
       "title": "Transaction",
-      "description": "Read a committed QoreChain transaction (mainnet or testnet) by its native hash, or by its EVM hash (0x prefix). Returns status (success is false when the transaction failed, and also when a linked-key execution inside it was refused, listed in execution_failures), fee, memo, gas, up to 50 messages with their main fields, the signers, and the signature tier: \"pqc\" (hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature), \"enrollment\" (registers an ML-DSA-87 key), \"shake\" (native lane without the ML-DSA-87 layer) or \"classical\" (EVM lane). To check that the ML-DSA-87 layer verifies, use get_pq_status. Read-only.",
+      "description": "Read a committed QoreChain transaction (mainnet or testnet) by its native hash, or by its EVM hash (0x prefix). Returns status (success is false for a failed transaction, a failed EVM call, or a refused linked-key execution). Only linked-key refusals are listed in execution_failures. Also returns fee, memo, gas, up to 50 messages with their main fields, the signers, and the signature tier: \"pqc\" (hybrid secp256k1 + ML-DSA-87 (FIPS 204) signature), \"enrollment\" (registers an ML-DSA-87 key), \"shake\" (native lane without the ML-DSA-87 layer) or \"classical\" (EVM lane). To check that the ML-DSA-87 layer verifies, use get_pq_status. Read-only.",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,

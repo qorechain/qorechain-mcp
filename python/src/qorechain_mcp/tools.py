@@ -209,10 +209,9 @@ async def read_transaction(ctx: Context, network: str | None, hash_input: str) -
     tx = await fetch_committed_tx(ctx.upstream, net, h, bool(re.match(r"^0x", hash_input.strip(), re.I)))
     tier = security_tier(len(tx["pqc_layers"]), tx["message_type_urls"])
     execution_failures = authenticator_execution_failures(tx["events"])
-    execution_failed = tx["code"] == 0 and len(execution_failures) > 0
     if tx["code"] != 0:
         failure: dict[str, Any] | None = {"codespace": tx["codespace"], "code": tx["code"], "message": describe_refusal(tx["codespace"], tx["code"])}
-    elif execution_failed:
+    elif execution_failures:
         failure = {
             "codespace": "abstractaccount",
             "code": 0,
@@ -220,6 +219,11 @@ async def read_transaction(ctx: Context, network: str | None, hash_input: str) -
             + "; ".join(f["reason"] for f in execution_failures)
             + ". Its nonce is consumed, so the same signature cannot be relayed again.",
         }
+    elif any(
+        e["type"] == "ethereum_tx" and any(a["key"] == "ethereumTxFailed" and a["value"].strip() for a in e["attributes"])
+        for e in tx["events"]
+    ):
+        failure = {"codespace": "evm", "code": 0, "message": "The transaction was included, but EVM execution failed."}
     else:
         failure = None
     return {
@@ -228,7 +232,7 @@ async def read_transaction(ctx: Context, network: str | None, hash_input: str) -
         "evm_hash": tx["evm_hash"],
         "height": tx["height"],
         "time": tx["time"],
-        "success": tx["code"] == 0 and not execution_failed,
+        "success": failure is None,
         "failure": failure,
         "execution_failures": execution_failures,
         "gas_used": tx["gas_used"],

@@ -1,0 +1,54 @@
+{
+ "tool": "get_transaction",
+ "input": {
+  "network": "testnet",
+  "hash": "0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7"
+ },
+ "ok": true,
+ "output": {
+  "network": "testnet",
+  "hash": "8942BC3232FD5DDDF22CEDE2E246B7CBAAE1EAD9B2AEF593466BC13B352ED133",
+  "evm_hash": "0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7",
+  "height": "11062267",
+  "time": "2026-12-01T02:18:24Z",
+  "success": false,
+  "failure": {
+   "codespace": "evm",
+   "code": 0,
+   "message": "The transaction was included, but EVM execution failed."
+  },
+  "execution_failures": [],
+  "gas_used": "200000",
+  "gas_wanted": "400000",
+  "fee": [
+   {
+    "denom": "aqor",
+    "amount": "102000000000000000"
+   }
+  ],
+  "memo": "",
+  "message_count": 1,
+  "messages": [
+   {
+    "type_url": "/cosmos.evm.vm.v1.MsgEthereumTx",
+    "fields": {
+     "from_address": "qor1mgqxzka8yzyy6eeuxvesqv2dnwzxjfu32l7jcz",
+     "from_evm_address": "0xda00615Ba720884d673C333300314d9B84692791",
+     "evm_hash": "0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7"
+    }
+   }
+  ],
+  "signers": [
+   {
+    "public_key_type": "eth_secp256k1",
+    "address": "qor1mgqxzka8yzyy6eeuxvesqv2dnwzxjfu32l7jcz"
+   }
+  ],
+  "security": {
+   "tier": "classical",
+   "description": "EVM-lane transaction: keccak-256 and secp256k1, no ML-DSA-87 layer.",
+   "pqc_layer_count": 0
+  },
+  "explorer_url": "https://explore.qore.network/tx/8942BC3232FD5DDDF22CEDE2E246B7CBAAE1EAD9B2AEF593466BC13B352ED133"
+ }
+}

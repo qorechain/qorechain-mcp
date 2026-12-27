@@ -8,12 +8,14 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { findTool } from "../src/index.js";
-import { runScenario, type Outcome } from "./helpers/run.js";
+import { constantFetch } from "./helpers/fixtures.js";
+import { runScenario, runWith, type Outcome } from "./helpers/run.js";
 import {
   BLOCK_WITH_TX,
   EVM_TX_HASH,
   FAUCET_ACCOUNT,
   HYBRID_TX,
+  REVERTED_EVM_TX,
   SCENARIOS,
   SIMULATE_SCENARIO_ID,
 } from "./helpers/scenarios.js";
@@ -69,6 +71,33 @@ describe("tool specifics", () => {
     const r = await runScenario("tx-evm", "get_transaction", { network: "testnet", hash: EVM_TX_HASH });
     expect(r.ok && r.output.evm_hash).toBe(EVM_TX_HASH);
     expect(r.ok && (r.output.security as { tier: string }).tier).toBe("classical");
+  });
+
+  it("search reports a reverted EVM transaction even when the native code is zero", async () => {
+    const r = await runScenario("tx-evm-reverted", "search", { network: "testnet", query: REVERTED_EVM_TX });
+    expect(r).toMatchObject({
+      ok: true,
+      output: {
+        kind: "transaction",
+        result: { success: false, failure: { codespace: "evm", code: 0 }, execution_failures: [] },
+      },
+    });
+  });
+
+  it("uses only nonempty ethereum_tx failures and keeps native and linked-key errors first", async () => {
+    const marker = { key: "ethereumTxFailed", value: "private node text" };
+    const evm = { type: "ethereum_tx", attributes: [marker] };
+    const refused = { type: "abstractaccount_execution_failed", attributes: [] };
+    const read = (events: unknown[], code = 0) =>
+      runWith(constantFetch(200, { tx: {}, tx_response: { txhash: HYBRID_TX, events, code, codespace: "sdk" } }),
+        "get_transaction", { hash: HYBRID_TX });
+    const empty = { ...evm, attributes: [{ ...marker, value: " " }] };
+    expect(await read([empty, { ...evm, type: "message" }])).toMatchObject({ output: { success: true, failure: null } });
+    const failed = await read([empty, evm]);
+    expect(failed).toMatchObject({ output: { success: false, failure: { codespace: "evm" } } });
+    expect(JSON.stringify(failed)).not.toContain(marker.value);
+    expect(await read([evm, refused])).toMatchObject({ output: { failure: { codespace: "abstractaccount" } } });
+    expect(await read([evm, refused], 5)).toMatchObject({ output: { failure: { codespace: "sdk", code: 5 } } });
   });
 
   it("get_transaction reports a failed transaction with our own message", async () => {

@@ -12,6 +12,8 @@ export interface Scenario {
 // account, an EVM-lane transaction and a failed transaction.
 export const HYBRID_TX = "F642F59F2A2FEDA2B3A61A3CF49F8B5F792D65985027997004FEBB22A6F42152";
 export const EVM_TX_HASH = "0xbe1fbd6830d7ddad8a13b26601e6227254c6f8dc7e7bd25ec7d332336e3e2a87";
+// Block 11062267: native code 0, eth_getTransactionReceipt status 0x0.
+export const REVERTED_EVM_TX = "0x485717e15ccb69cdb03d264774ad5db79459356c09c02484341a7f727fac83c7";
 export const FAILED_TX = "EC5C56690AD2D00D1ABD0BAAB7884257CA990D037A2F2223419500E242CB0BA4";
 export const MISSING_TX = "0000000000000000000000000000000000000000000000000000000000000000";
 export const FAUCET_ACCOUNT = "qor178nscfyp0cq2ac5x7un4u98xrj4ayp6pt0kw08";
@@ -28,6 +30,7 @@ export const SCENARIOS: Scenario[] = [
   { id: "block-pruned-testnet", tool: "get_block", input: { network: "testnet", height: "5" } },
   { id: "tx-hybrid", tool: "get_transaction", input: { network: "testnet", hash: HYBRID_TX } },
   { id: "tx-evm", tool: "get_transaction", input: { network: "testnet", hash: EVM_TX_HASH } },
+  { id: "tx-evm-reverted", tool: "get_transaction", input: { network: "testnet", hash: REVERTED_EVM_TX } },
   { id: "tx-failed", tool: "get_transaction", input: { network: "testnet", hash: FAILED_TX } },
   { id: "tx-missing", tool: "get_transaction", input: { network: "testnet", hash: MISSING_TX } },
   { id: "address-bech32", tool: "get_address_info", input: { network: "testnet", address: FAUCET_ACCOUNT } },
